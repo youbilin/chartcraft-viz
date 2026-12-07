@@ -125,6 +125,7 @@ const html = `<!DOCTYPE html>
 <meta property="og:title" content="ChartCraft — the 4/4 gate receipt for AI-made charts" />
 <meta property="og:description" content="12 publication chart types, 4 themes, zero build step, zero fabricated numbers." />
 <meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F6F3EC'/%3E%3Crect x='6' y='7' width='20' height='3' fill='%23C41E22'/%3E%3Crect x='6' y='14' width='14' height='3' fill='%231A1917'/%3E%3Crect x='6' y='21' width='8' height='3' fill='%231A1917'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="gallery.css" />
 </head>
 <body>
