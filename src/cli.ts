@@ -227,7 +227,7 @@ function cmdRender(argv: string[]): number {
   return report.passed ? 0 : 1;
 }
 
-function cmdExport(argv: string[]): number {
+async function cmdExport(argv: string[]): Promise<number> {
   const { positional, flags } = parseFlags(argv);
   const htmlPath = positional[0];
 
@@ -236,26 +236,28 @@ function cmdExport(argv: string[]): number {
     return 2;
   }
 
-  const html = readFileSync(resolve(htmlPath), 'utf8');
   const wantPng = has(flags, 'png');
   const scale = parseNumber(flag(flags, 'scale'), 2);
-  const stem = basename(htmlPath, extname(htmlPath));
-  const outDefault = flag(flags, 'out') ?? `${stem}.${wantPng ? 'png' : 'svg'}`;
+  // Default output sits beside the HTML it came from, not in the shell's cwd.
+  const resolvedHtml = resolve(htmlPath);
+  const outDefault =
+    flag(flags, 'out') ??
+    resolvedHtml.replace(/\.html?$/i, wantPng ? '.png' : '.svg');
 
+  // Both exporters take the HTML *path* and read it themselves; passing the
+  // document text here would make readFileSync fail on the SVG string.
   if (wantPng) {
-    return exportPng(html, outDefault, scale).then(
-      (path) => {
-        process.stdout.write(`${GREEN}wrote${RESET} ${path}\n`);
-        return 0;
-      },
-      (err: Error) => {
-        process.stderr.write(`Error: ${err.message}\n`);
-        return 1;
-      },
-    ) as unknown as number;
+    try {
+      const path = await exportPng(resolvedHtml, outDefault, scale);
+      process.stdout.write(`${GREEN}wrote${RESET} ${path}\n`);
+      return 0;
+    } catch (err) {
+      process.stderr.write(`Error: ${(err as Error).message}\n`);
+      return 1;
+    }
   }
 
-  const path = exportSvg(html, outDefault);
+  const path = exportSvg(resolvedHtml, outDefault);
   process.stdout.write(`${GREEN}wrote${RESET} ${path}\n`);
   return 0;
 }

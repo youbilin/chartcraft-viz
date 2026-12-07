@@ -87,34 +87,39 @@ export function exportSvg(htmlPath: string, outPath: string): string {
 type Rasteriser = (svg: string, width: number, height: number, scale: number) => Promise<Buffer>;
 
 async function tryPlaywright(): Promise<Rasteriser | null> {
+  let chromium: { launch: (opts?: Record<string, unknown>) => Promise<unknown> } | undefined;
   try {
     const mod = (await import('playwright' as string)) as {
       chromium?: { launch: (opts?: Record<string, unknown>) => Promise<unknown> };
     };
-    if (!mod.chromium) return null;
-    return async (svg, width, height, scale) => {
-      const browser = (await mod.chromium!.launch()) as {
-        newPage: (opts: Record<string, unknown>) => Promise<{
-          setContent: (html: string) => Promise<void>;
-          screenshot: (opts: Record<string, unknown>) => Promise<Buffer>;
-        }>;
-        close: () => Promise<void>;
-      };
-      try {
-        const page = await browser.newPage({
-          viewport: { width: Math.round(width * scale), height: Math.round(height * scale) },
-          deviceScaleFactor: 1,
-        });
-        const wrapped = `<!DOCTYPE html><html><body style="margin:0;padding:0">${svg}</body></html>`;
-        await page.setContent(wrapped);
-        return await page.screenshot({ type: 'png', omitBackground: false });
-      } finally {
-        await browser.close();
-      }
-    };
+    chromium = mod.chromium;
   } catch {
     return null;
   }
+  if (!chromium) return null;
+
+  interface Browser {
+    newPage: (opts: Record<string, unknown>) => Promise<{
+      setContent: (html: string) => Promise<void>;
+      screenshot: (opts: Record<string, unknown>) => Promise<Buffer>;
+    }>;
+    close: () => Promise<void>;
+  }
+
+  return async (svg, width, height, scale) => {
+    const browser = (await chromium!.launch({ args: ['--no-sandbox'] })) as Browser;
+    try {
+      const page = await browser.newPage({
+        viewport: { width: Math.round(width * scale), height: Math.round(height * scale) },
+        deviceScaleFactor: 1,
+      });
+      const wrapped = `<!DOCTYPE html><html><body style="margin:0;padding:0">${svg}</body></html>`;
+      await page.setContent(wrapped);
+      return await page.screenshot({ type: 'png', omitBackground: false });
+    } finally {
+      await browser.close();
+    }
+  };
 }
 
 async function tryResvg(): Promise<Rasteriser | null> {
@@ -162,11 +167,17 @@ export async function exportPng(htmlPath: string, outPath: string, scale = 2): P
   for (const engine of engines) {
     const rasterise = await engine.load();
     if (!rasterise) continue;
-    const buffer = await rasterise(svg, width, height, scale);
-    const target = resolve(outPath);
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, buffer);
-    return target;
+    try {
+      const buffer = await rasterise(svg, width, height, scale);
+      const target = resolve(outPath);
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, buffer);
+      return target;
+    } catch {
+      // Engine present but unusable (browser binary missing, native addon
+      // mismatch): try the next one instead of failing the export outright.
+      continue;
+    }
   }
 
   // Nothing to rasterise with: still write the vector beside the requested path

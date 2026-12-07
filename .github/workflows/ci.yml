@@ -31,6 +31,13 @@ jobs:
       - name: Install dev dependencies
         run: npm ci --ignore-scripts || npm install --no-audit --no-fund --ignore-scripts
 
+      # Playwright is declared as a dev dependency but its browser binaries are
+      # optional: the PNG cascade falls back to resvg/sharp or to SVG. Keep CI
+      # fast and deterministic by skipping the browser download here.
+      - name: Skip Playwright browser download
+        run: echo "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1" >> "$GITHUB_ENV"
+        shell: bash
+
       - name: Typecheck
         run: npx tsc --noEmit
 
@@ -58,6 +65,8 @@ jobs:
           node src/cli.ts verify out/smoke.html --source data/agent-adoption.csv
           node src/cli.ts export out/smoke.html --svg
           test -s out/smoke.svg
+          # SVG export must no longer reference theme variables.
+          ! grep -q 'var(--cc-' out/smoke.svg
 
   pages:
     name: Publish live gallery

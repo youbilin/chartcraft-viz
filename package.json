@@ -35,7 +35,9 @@
     "gallery": "node scripts/build-gallery.ts",
     "test": "node --test tests/*.test.ts",
     "test:watch": "node --test --watch tests/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "site": "node scripts/build-site.ts",
+    "build": "node scripts/build-gallery.ts && node scripts/build-site.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

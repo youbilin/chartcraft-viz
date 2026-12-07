@@ -6,6 +6,7 @@ import { verifyChart } from '../src/verifier.ts';
 import { toStandaloneSvg, freezeVariables } from '../src/export/exporter.ts';
 import { extractCssTokenMap, extractSvgRoot, findChartDataScript } from '../src/core/html.ts';
 import { read } from './helpers.ts';
+import { resolve } from 'node:path';
 
 const DATA: Record<string, string> = {
   'data/agent-adoption.csv': read('data/agent-adoption.csv'),
@@ -161,4 +162,42 @@ test('JSON input produces the same chart shape as CSV input', () => {
   });
   assert.equal(csv.dataset.categories.length, json.dataset.categories.length);
   assert.equal(csv.dataset.seriesColumns[0], json.dataset.seriesColumns[0]);
+});
+
+test('CLI export writes a frozen SVG next to the chart', async () => {
+  const { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { spawnSync } = await import('node:child_process');
+
+  const dir = mkdtempSync(join(tmpdir(), 'chartcraft-export-'));
+  try {
+    const chartPath = join(dir, 'chart.html');
+    writeFileSync(
+      chartPath,
+      renderChart(DATA['data/agent-adoption.csv'], 'data/agent-adoption.csv', {
+        chart: 'annotated-line',
+        theme: 'economist',
+        title: 'A takeaway headline that states the finding clearly',
+        source: 'Source: ChartCraft Sample Benchmark (2026)',
+      }).html,
+      'utf8',
+    );
+
+    const result = spawnSync(
+      process.execPath,
+      [resolve('src/cli.ts'), 'export', chartPath, '--svg'],
+      { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1' } },
+    );
+
+    assert.equal(result.status, 0, result.stderr);
+    const svgPath = join(dir, 'chart.svg');
+    assert.ok(existsSync(svgPath), 'export must write chart.svg beside the html');
+
+    const svg = readFileSync(svgPath, 'utf8');
+    assert.match(svg, /^<\?xml version="1\.0"/);
+    assert.doesNotMatch(svg, /var\(--cc-/, 'theme variables must be frozen');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
