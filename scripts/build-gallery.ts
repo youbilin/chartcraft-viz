@@ -22,6 +22,8 @@ interface Case {
   source: string;
   note?: string;
   annotations?: { category: string; text: string }[];
+  /** Alternate theme pass for the same chart type, e.g. "dark". */
+  variant?: string;
 }
 
 const CASES: Case[] = [
@@ -141,14 +143,147 @@ const CASES: Case[] = [
   },
 ];
 
+/**
+ * Second pass: the same chart on a different theme, with copy re-written for
+ * the alternate framing. This is what makes the gallery a 2×12 matrix instead
+ * of twelve one-offs.
+ */
+const ALT_CASES: Case[] = [
+  {
+    id: 'annotated-line-noir',
+    chart: 'annotated-line',
+    data: 'data/agent-adoption.csv',
+    theme: 'noir',
+    variant: 'dark',
+    title: 'Six years of adoption, one accelerating curve',
+    subtitle: 'Agent-drafted share of sampled pull requests (%), 2021–2026',
+    source: 'Source: ChartCraft Sample Benchmark (2026)',
+    annotations: [{ category: '2024', text: 'Crosses 1 in 5' }],
+  },
+  {
+    id: 'ranked-bar-economist',
+    chart: 'ranked-bar',
+    data: 'data/segment-net-change.csv',
+    theme: 'economist',
+    variant: 'economist',
+    title: 'Two segments produced more growth than the other four combined',
+    subtitle: 'Net change in active accounts by segment, FY2026',
+    source: 'Source: ChartCraft Sample Benchmark (2026)',
+  },
+  {
+    id: 'dumbbell-nyt',
+    chart: 'dumbbell',
+    data: 'data/regional-adoption.csv',
+    theme: 'nyt',
+    variant: 'nyt',
+    title: 'The leader doubled, and so did everyone behind it',
+    subtitle: 'Agent-drafted share of pull requests (%), 2021 vs 2026',
+    source: 'Source: ChartCraft Sample Benchmark (2026)',
+  },
+  {
+    id: 'slope-economist',
+    chart: 'slope',
+    data: 'data/regional-adoption.csv',
+    theme: 'economist',
+    variant: 'economist',
+    title: 'No region changed rank: everyone moved, the order held',
+    subtitle: 'Agent-drafted share of pull requests (%), 2021 vs 2026',
+    source: 'Source: ChartCraft Sample Benchmark (2026)',
+  },
+  {
+    id: 'waterfall-noir',
+    chart: 'waterfall',
+    data: 'data/mrr-bridge.csv',
+    theme: 'noir',
+    variant: 'dark',
+    title: 'Churn and refunds removed 3,135 from gross additions',
+    subtitle: 'Monthly recurring revenue bridge, Q4 2026 (USD)',
+    source: 'Source: ChartCraft Sample Benchmark (2026)',
+  },
+  {
+    id: 'diverging-bar-nyt',
+    chart: 'diverging-bar',
+    data: 'data/segment-net-change.csv',
+    theme: 'nyt',
+    variant: 'nyt',
+    title: 'Enterprise and non-profit were the only segments to shrink',
+    subtitle: 'Net change in active accounts by segment, FY2026',
+    source: 'Source: ChartCraft Sample Benchmark (2026)',
+  },
+  {
+    id: 'beeswarm-economist',
+    chart: 'beeswarm',
+    data: 'data/review-times.csv',
+    theme: 'economist',
+    variant: 'economist',
+    title: 'Enterprise review times start where solo projects end',
+    subtitle: 'Minutes from pull request open to first substantive review',
+    source: 'Source: ChartCraft Sample Benchmark (2026)',
+  },
+  {
+    id: 'small-multiples-noir',
+    chart: 'small-multiples',
+    data: 'data/weekly-series.csv',
+    theme: 'noir',
+    variant: 'dark',
+    title: 'Three regions, one shape, nine weeks',
+    subtitle: 'Weekly agent-drafted pull request share (%)',
+    source: 'Source: ChartCraft Sample Benchmark (2026)',
+  },
+  {
+    id: 'bullet-nyt',
+    chart: 'bullet',
+    data: 'data/quota.csv',
+    theme: 'nyt',
+    variant: 'nyt',
+    title: 'Quota was met in Q3 and missed in every other quarter',
+    subtitle: 'Licensed seats vs quota vs provisioned capacity, FY2026',
+    source: 'Source: ChartCraft Sample Benchmark (2026)',
+  },
+  {
+    id: 'heatmap-noir',
+    chart: 'heatmap',
+    data: 'data/cohort-retention.csv',
+    theme: 'noir',
+    variant: 'dark',
+    title: 'Retention decays in every cohort, but not at the same rate',
+    subtitle: 'Retained share of each cohort at key milestones (%)',
+    source: 'Source: ChartCraft Sample Benchmark (2026)',
+  },
+  {
+    id: 'kpi-card-nyt',
+    chart: 'kpi-card',
+    data: 'data/weekly-series.csv',
+    theme: 'nyt',
+    variant: 'nyt',
+    title: 'All three regions at least doubled their agent share in nine weeks',
+    subtitle: 'Share of agent-drafted pull requests, W1–W9 2026 (%)',
+    source: 'Source: ChartCraft Sample Benchmark (2026)',
+  },
+  {
+    id: 'data-table-noir',
+    chart: 'data-table',
+    data: 'data/workflow-mix.csv',
+    theme: 'noir',
+    variant: 'dark',
+    title: 'Agent-assisted work is 58.4% of the sampled workflow mix',
+    subtitle: 'Share of sampled pull requests by workflow (%)',
+    source: 'Source: ChartCraft Sample Benchmark (2026)',
+  },
+];
+
+const ALL_CASES: Case[] = [...CASES, ...ALT_CASES];
+
 interface ManifestEntry {
   id: string;
+  variant: string;
   chart: string;
   chartName: string;
   family: string;
   intent: string;
   theme: string;
   themeName: string;
+  mode: string;
   title: string;
   subtitle: string;
   file: string;
@@ -169,7 +304,7 @@ mkdirSync(outDir, { recursive: true });
 const manifest: ManifestEntry[] = [];
 const failures: string[] = [];
 
-for (const testCase of CASES) {
+for (const testCase of ALL_CASES) {
   const dataPath = resolve(testCase.data);
   const sourceText = readFileSync(dataPath, 'utf8');
 
@@ -204,12 +339,14 @@ for (const testCase of CASES) {
 
   manifest.push({
     id: testCase.id,
+    variant: testCase.variant ?? '',
     chart: testCase.chart,
     chartName: definition.name,
     family: definition.family,
     intent: definition.intent,
     theme: testCase.theme,
     themeName: theme.name,
+    mode: theme.mode,
     title: testCase.title,
     subtitle: testCase.subtitle,
     file: `charts/${testCase.id}.html`,

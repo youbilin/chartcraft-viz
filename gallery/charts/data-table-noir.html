@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agent-assisted work is 58.4% of the sampled workflow mix</title>
+<meta name="description" content="Share of sampled pull requests by workflow (%)" />
+<meta name="generator" content="chartcraft-viz" />
+<meta name="color-scheme" content="dark" />
+<meta name="chartcraft-slug" content="agent-assisted-work-is-58-4-of-the-sampled-workflow-mix" />
+<style>
+  :root {
+    --cc-paper: #111315;
+    --cc-ink: #F2EFE9;
+    --cc-muted: #9AA0A6;
+    --cc-accent: #F0A72B;
+    --cc-grid: #2A2E33;
+    --cc-surface: #191C1F;
+    --cc-positive: #6FCF97;
+    --cc-negative: #E06C4F;
+    --cc-series-1: #F0A72B;
+    --cc-series-2: #58A6D6;
+    --cc-series-3: #E9DCC4;
+    --cc-series-4: #E06C4F;
+    --cc-series-5: #3868A3;
+    --cc-series-6: #98A0A6;
+  }
+  :root {
+    --cc-display-font: "Helvetica Neue", Helvetica, Inter, Arial, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    --cc-body-font: "Helvetica Neue", Helvetica, Inter, Arial, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    --cc-mono-font: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    padding: 44px 24px 56px;
+    background: var(--cc-paper);
+    color: var(--cc-ink);
+    font-family: var(--cc-body-font);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .cc-shell {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .chart-kicker {
+    font-family: var(--cc-mono-font);
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cc-accent);
+    margin: 0 0 12px;
+  }
+
+  .chart-title,
+  h1.chart-title {
+    font-family: var(--cc-display-font);
+    font-size: clamp(1.55rem, 3.1vw, 2.15rem);
+    line-height: 1.16;
+    font-weight: 600;
+    letter-spacing: -0.014em;
+    margin: 0 0 10px;
+    max-width: 30ch;
+    text-wrap: balance;
+  }
+
+  .chart-subtitle {
+    font-size: 0.94rem;
+    color: var(--cc-muted);
+    margin: 0 0 26px;
+    max-width: 62ch;
+  }
+
+  .cc-stage {
+    position: relative;
+    border-top: 2px solid var(--cc-ink);
+    padding-top: 16px;
+  }
+
+  .cc-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .cc-chart text {
+    font-family: var(--cc-mono-font);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cc-chart .series-label {
+    font-family: var(--cc-display-font);
+  }
+
+  .cc-chart [data-tip] {
+    cursor: crosshair;
+    outline: none;
+  }
+
+  .cc-chart [data-tip]:hover,
+  .cc-chart [data-tip]:focus-visible {
+    opacity: 0.78;
+  }
+
+  .cc-chart [data-tip]:focus-visible {
+    stroke: var(--cc-ink);
+    stroke-width: 1.5;
+  }
+
+  .cc-tooltip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    background: var(--cc-ink);
+    color: var(--cc-paper);
+    font-family: var(--cc-mono-font);
+    font-size: 11.5px;
+    line-height: 1.5;
+    padding: 7px 10px;
+    border-radius: 3px;
+    white-space: pre-line;
+    max-width: 280px;
+    z-index: 20;
+  }
+
+  .cc-actions {
+    display: flex;
+    gap: 8px;
+    margin: 4px 0 0;
+    justify-content: flex-end;
+  }
+
+  .cc-actions button {
+    font-family: var(--cc-mono-font);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cc-ink);
+    background: transparent;
+    border: 1px solid var(--cc-grid);
+    border-radius: 2px;
+    padding: 6px 11px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .cc-actions button:hover,
+  .cc-actions button:focus-visible {
+    border-color: var(--cc-ink);
+    background: var(--cc-surface);
+    outline: none;
+  }
+
+  .cc-note {
+    font-size: 0.84rem;
+    color: var(--cc-muted);
+    margin: 18px 0 0;
+    max-width: 66ch;
+  }
+
+  .chart-source {
+    font-size: 0.76rem;
+    color: var(--cc-muted);
+    margin: 22px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--cc-grid);
+    font-family: var(--cc-mono-font);
+  }
+
+  .cc-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: baseline;
+  }
+
+  .cc-verified {
+    font-family: var(--cc-mono-font);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cc-muted);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 26px 16px 36px; }
+    .chart-title { font-size: 1.34rem; }
+    .cc-verified { display: none; }
+  }
+
+  @media print {
+    body { padding: 0; }
+    .cc-actions { display: none; }
+    .cc-stage { break-inside: avoid; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+</style>
+</head>
+<body>
+<main class="cc-shell">
+  <p class="chart-kicker">Minimal Noir</p>
+  <h1 class="chart-title">Agent-assisted work is 58.4% of the sampled workflow mix</h1>
+  <p class="chart-subtitle">Share of sampled pull requests by workflow (%)</p>
+
+  <figure class="cc-stage" style="margin:0">
+    <svg class="cc-chart" viewBox="0 0 860 246" role="img" aria-label="Agent-assisted work is 58.4% of the sampled workflow mix. Share of sampled pull requests by workflow (%)" xmlns="http://www.w3.org/2000/svg">
+<text x="20" y="40" font-size="11" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)">scenario</text><text x="828" y="40" font-size="11" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end">share</text><line x1="20" y1="50" x2="840" y2="50" stroke="var(--cc-ink)" stroke-width="1.5" opacity="0.7" stroke-linecap="round"/><text x="20" y="86.48" font-size="12" font-family="&quot;Helvetica Neue&quot;, Helvetica, Inter, Arial, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, sans-serif" fill="var(--cc-ink)">Agent-assisted</text><rect x="140" y="76.28" width="651.76" height="8.84" fill="var(--cc-series-1)" opacity="0.16"/><text x="828" y="86.48" font-size="12" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)" text-anchor="end">58.4</text><rect class="hit" x="140.00" y="64.00" width="688.00" height="34.00" fill="transparent" data-tip="Agent-assisted
+share: 58.4"/><rect x="12" y="98" width="836" height="34" fill="var(--cc-surface)" opacity="0.7"/><text x="20" y="120.48" font-size="12" font-family="&quot;Helvetica Neue&quot;, Helvetica, Inter, Arial, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, sans-serif" fill="var(--cc-ink)">Traditional</text><rect x="480.39" y="110.28" width="311.37" height="8.84" fill="var(--cc-series-1)" opacity="0.16"/><text x="828" y="120.48" font-size="12" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end">27.9</text><rect class="hit" x="140.00" y="98.00" width="688.00" height="34.00" fill="transparent" data-tip="Traditional
+share: 27.9"/><text x="20" y="154.48" font-size="12" font-family="&quot;Helvetica Neue&quot;, Helvetica, Inter, Arial, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, sans-serif" fill="var(--cc-ink)">Hybrid review</text><rect x="673.46" y="144.28" width="118.3" height="8.84" fill="var(--cc-series-1)" opacity="0.16"/><text x="828" y="154.48" font-size="12" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end">10.6</text><rect class="hit" x="140.00" y="132.00" width="688.00" height="34.00" fill="transparent" data-tip="Hybrid review
+share: 10.6"/><rect x="12" y="166" width="836" height="34" fill="var(--cc-surface)" opacity="0.7"/><text x="20" y="188.48" font-size="12" font-family="&quot;Helvetica Neue&quot;, Helvetica, Inter, Arial, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, sans-serif" fill="var(--cc-ink)">Unclassified</text><rect x="764.77" y="178.28" width="35.02" height="8.84" fill="var(--cc-series-1)" opacity="0.16"/><text x="828" y="188.48" font-size="12" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end">3.1</text><rect class="hit" x="140.00" y="166.00" width="688.00" height="34.00" fill="transparent" data-tip="Unclassified
+share: 3.1"/><line x1="20" y1="204" x2="840" y2="204" stroke="var(--cc-grid)" stroke-width="1" stroke-linecap="round"/>
+    </svg>
+    <div class="cc-tooltip" aria-hidden="true"></div>
+  </figure>
+
+  <div class="cc-actions">
+    <button type="button" data-cc-action="svg" aria-label="Download chart as SVG">SVG</button>
+    <button type="button" data-cc-action="png" aria-label="Download chart as PNG">PNG</button>
+    <button type="button" data-cc-action="csv" aria-label="Download the embedded dataset as CSV">CSV</button>
+  </div>
+
+  <div class="cc-footer">
+    <p class="chart-source">Source: ChartCraft Sample Benchmark (2026)</p>
+    <span class="cc-verified">chartcraft · 4/4 gates</span>
+  </div>
+</main>
+
+<script type="application/json" id="chart-data">
+[
+  {
+    "scenario": "Agent-assisted",
+    "share": 58.4
+  },
+  {
+    "scenario": "Traditional",
+    "share": 27.9
+  },
+  {
+    "scenario": "Hybrid review",
+    "share": 10.6
+  },
+  {
+    "scenario": "Unclassified",
+    "share": 3.1
+  }
+]
+</script>
+
+<script type="application/json" id="chart-layout">
+{
+  "viewBox": [
+    0,
+    0,
+    860,
+    246
+  ],
+  "blocks": [
+    {
+      "role": "table-header",
+      "text": "scenario",
+      "x": 20,
+      "y": 29.44,
+      "w": 47.84,
+      "h": 13.2,
+      "fontSize": 11,
+      "anchor": "start"
+    },
+    {
+      "role": "table-header",
+      "text": "share",
+      "x": 796.4,
+      "y": 29.44,
+      "w": 31.6,
+      "h": 13.2,
+      "fontSize": 11,
+      "anchor": "end"
+    },
+    {
+      "role": "table-cell",
+      "text": "Agent-assisted",
+      "x": 20,
+      "y": 74.96,
+      "w": 90.72,
+      "h": 14.4,
+      "fontSize": 12,
+      "anchor": "start"
+    },
+    {
+      "role": "table-cell",
+      "text": "58.4",
+      "x": 799.76,
+      "y": 74.96,
+      "w": 28.24,
+      "h": 14.4,
+      "fontSize": 12,
+      "anchor": "end"
+    },
+    {
+      "role": "table-cell",
+      "text": "Traditional",
+      "x": 20,
+      "y": 108.96,
+      "w": 65.86,
+      "h": 14.4,
+      "fontSize": 12,
+      "anchor": "start"
+    },
+    {
+      "role": "table-cell",
+      "text": "27.9",
+      "x": 800.58,
+      "y": 108.96,
+      "w": 27.42,
+      "h": 14.4,
+      "fontSize": 12,
+      "anchor": "end"
+    },
+    {
+      "role": "table-cell",
+      "text": "Hybrid review",
+      "x": 20,
+      "y": 142.96,
+      "w": 84.81,
+      "h": 14.4,
+      "fontSize": 12,
+      "anchor": "start"
+    },
+    {
+      "role": "table-cell",
+      "text": "10.6",
+      "x": 800.58,
+      "y": 142.96,
+      "w": 27.42,
+      "h": 14.4,
+      "fontSize": 12,
+      "anchor": "end"
+    },
+    {
+      "role": "table-cell",
+      "text": "Unclassified",
+      "x": 20,
+      "y": 176.96,
+      "w": 73.65,
+      "h": 14.4,
+      "fontSize": 12,
+      "anchor": "start"
+    },
+    {
+      "role": "table-cell",
+      "text": "3.1",
+      "x": 808.38,
+      "y": 176.96,
+      "w": 19.62,
+      "h": 14.4,
+      "fontSize": 12,
+      "anchor": "end"
+    }
+  ],
+  "rects": [
+    {
+      "role": "table-bar",
+      "x": 140,
+      "y": 76.28,
+      "w": 651.76,
+      "h": 8.84
+    },
+    {
+      "role": "table-zebra",
+      "x": 12,
+      "y": 98,
+      "w": 836,
+      "h": 34
+    },
+    {
+      "role": "table-bar",
+      "x": 480.39,
+      "y": 110.28,
+      "w": 311.37,
+      "h": 8.84
+    },
+    {
+      "role": "table-bar",
+      "x": 673.46,
+      "y": 144.28,
+      "w": 118.3,
+      "h": 8.84
+    },
+    {
+      "role": "table-zebra",
+      "x": 12,
+      "y": 166,
+      "w": 836,
+      "h": 34
+    },
+    {
+      "role": "table-bar",
+      "x": 764.77,
+      "y": 178.28,
+      "w": 35.02,
+      "h": 8.84
+    }
+  ],
+  "valueTicks": [],
+  "markCount": 6,
+  "seriesCount": 1,
+  "chartType": "data-table",
+  "zeroBaseline": false,
+  "dualAxis": false
+}
+</script>
+
+<script>
+
+(function () {
+  'use strict';
+
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function tokenValue(name) {
+    try {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function chartRows() {
+    var node = document.getElementById('chart-data');
+    if (!node) return [];
+    try {
+      var parsed = JSON.parse(node.textContent || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function baseName() {
+    var raw = (document.title || 'chartcraft-chart').trim();
+    return raw.replace(/[\\/:*?"<>|\s]+/g, '-').slice(0, 80) || 'chartcraft-chart';
+  }
+
+  function download(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+      a.remove();
+    }, 400);
+  }
+
+  /* ---------- tooltip ---------- */
+  function initTooltip() {
+    var stage = document.querySelector('.cc-stage');
+    var tip = document.querySelector('.cc-tooltip');
+    if (!stage || !tip) return;
+
+    var marks = stage.querySelectorAll('[data-tip]');
+    if (!marks.length) return;
+
+    var hideTimer = null;
+
+    function place(target) {
+      var rect = target.getBoundingClientRect();
+      var stageRect = stage.getBoundingClientRect();
+      var x = rect.left - stageRect.left + rect.width / 2;
+      var y = rect.top - stageRect.top;
+      tip.textContent = target.getAttribute('data-tip');
+      tip.classList.add('is-visible');
+      var width = tip.offsetWidth;
+      var left = Math.min(Math.max(8, x - width / 2), Math.max(8, stageRect.width - width - 8));
+      var top = Math.max(8, y - tip.offsetHeight - 10);
+      tip.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px)';
+      tip.style.opacity = '1';
+    }
+
+    function hide() {
+      tip.style.opacity = '0';
+      tip.classList.remove('is-visible');
+    }
+
+    Array.prototype.forEach.call(marks, function (mark) {
+      mark.addEventListener('mouseenter', function () {
+        if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+        place(mark);
+      });
+      mark.addEventListener('mouseleave', function () {
+        hideTimer = setTimeout(hide, 40);
+      });
+      mark.addEventListener('focus', function () { place(mark); });
+      mark.addEventListener('blur', hide);
+      if (!mark.hasAttribute('tabindex')) mark.setAttribute('tabindex', '0');
+      if (!mark.hasAttribute('aria-label')) {
+        mark.setAttribute('aria-label', mark.getAttribute('data-tip') || 'data point');
+      }
+    });
+
+    stage.addEventListener('mouseleave', hide);
+  }
+
+  /* ---------- svg export ---------- */
+  function resolveVars(clone) {
+    var cache = {};
+    var nodes = [clone].concat(Array.prototype.slice.call(clone.querySelectorAll('*')));
+    nodes.forEach(function (node) {
+      if (!node.getAttribute) return;
+      ['fill', 'stroke', 'stop-color', 'flood-color'].forEach(function (attr) {
+        var raw = node.getAttribute(attr);
+        if (!raw || raw.indexOf('var(') === -1) return;
+        node.setAttribute(attr, raw.replace(/var\(\s*(--[a-z0-9-]+)\s*(?:,\s*([^)]*))?\)/gi, function (_, name, fallback) {
+          if (!(name in cache)) cache[name] = tokenValue(name) || fallback || '';
+          return cache[name];
+        }));
+      });
+      var style = node.getAttribute('style');
+      if (style && style.indexOf('var(') !== -1) {
+        node.setAttribute('style', style.replace(/var\(\s*(--[a-z0-9-]+)\s*(?:,\s*([^)]*))?\)/gi, function (_, name, fallback) {
+          if (!(name in cache)) cache[name] = tokenValue(name) || fallback || '';
+          return cache[name];
+        }));
+      }
+    });
+  }
+
+  function serialiseSvg() {
+    var svg = document.querySelector('.cc-chart');
+    if (!svg) return null;
+    var clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', SVG_NS);
+    clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+
+    // Hit areas are transparent interaction surfaces; strip them from the artifact.
+    Array.prototype.forEach.call(clone.querySelectorAll('.hit'), function (node) {
+      node.remove();
+    });
+    resolveVars(clone);
+
+    var viewBox = (svg.getAttribute('viewBox') || '0 0 860 420').split(/\s+/).map(Number);
+    var paper = tokenValue('--cc-paper') || '#FFFFFF';
+    var bg = document.createElementNS(SVG_NS, 'rect');
+    bg.setAttribute('x', String(viewBox[0]));
+    bg.setAttribute('y', String(viewBox[1]));
+    bg.setAttribute('width', String(viewBox[2]));
+    bg.setAttribute('height', String(viewBox[3]));
+    bg.setAttribute('fill', paper);
+    clone.insertBefore(bg, clone.firstChild);
+
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+  }
+
+  function exportSvg() {
+    var source = serialiseSvg();
+    if (!source) return;
+    download(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }), baseName() + '.svg');
+  }
+
+  function exportPng(scale) {
+    var source = serialiseSvg();
+    var svg = document.querySelector('.cc-chart');
+    if (!source || !svg) return;
+
+    var viewBox = (svg.getAttribute('viewBox') || '0 0 860 420').split(/\s+/).map(Number);
+    var width = Math.round(viewBox[2] * scale);
+    var height = Math.round(viewBox[3] * scale);
+    if (width * height > 40e6) return;
+
+    var blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var image = new Image();
+
+    image.onload = function () {
+      var canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = tokenValue('--cc-paper') || '#FFFFFF';
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(image, 0, 0, width, height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function (png) {
+        if (png) download(png, baseName() + '@' + scale + 'x.png');
+      }, 'image/png');
+    };
+    image.onerror = function () { URL.revokeObjectURL(url); };
+    image.src = url;
+  }
+
+  /* ---------- csv re-export straight from #chart-data ---------- */
+  function csvCell(value) {
+    if (value === null || value === undefined) return '';
+    var text = String(value);
+    return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+
+  function exportCsv() {
+    var rows = chartRows();
+    if (!rows.length) return;
+    var columns = [];
+    rows.forEach(function (row) {
+      Object.keys(row).forEach(function (key) {
+        if (columns.indexOf(key) === -1) columns.push(key);
+      });
+    });
+    var lines = [columns.map(csvCell).join(',')];
+    rows.forEach(function (row) {
+      lines.push(columns.map(function (column) { return csvCell(row[column]); }).join(','));
+    });
+    download(new Blob([lines.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' }), baseName() + '.csv');
+  }
+
+  function initActions() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cc-action]'), function (button) {
+      button.addEventListener('click', function () {
+        var action = button.getAttribute('data-cc-action');
+        if (action === 'svg') exportSvg();
+        else if (action === 'png') exportPng(2);
+        else if (action === 'csv') exportCsv();
+      });
+    });
+  }
+
+  function ready(fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+    else fn();
+  }
+
+  ready(function () {
+    // Provenance marker: the runtime really consumes the embedded dataset.
+    window.CHART_DATA = chartRows();
+    window.CHARTCRAFT = { rows: window.CHART_DATA, exportSvg: exportSvg, exportPng: exportPng, exportCsv: exportCsv };
+    initTooltip();
+    initActions();
+  });
+})();
+
+</script>
+</body>
+</html>

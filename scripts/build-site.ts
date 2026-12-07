@@ -17,6 +17,7 @@ interface Gate {
 
 interface Entry {
   id: string;
+  variant: string;
   chart: string;
   chartName: string;
   family: string;
@@ -63,18 +64,24 @@ const escape = (input: string): string =>
   input.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const families = [...new Set(manifest.charts.map((entry) => entry.family))];
+const modes = [...new Set(manifest.themes.map((theme) => theme.mode))];
 
 const filterButtons = [
-  `<button type="button" class="filter" data-filter="all" aria-pressed="true">All ${manifest.total}</button>`,
+  `<button type="button" class="filter" data-filter="all" data-axis="family" aria-pressed="true">All ${manifest.total}</button>`,
   ...families.map(
     (family) =>
-      `<button type="button" class="filter" data-filter="${family}" aria-pressed="false">${FAMILY_LABEL[family] ?? family} ${manifest.charts.filter((entry) => entry.family === family).length}</button>`,
+      `<button type="button" class="filter" data-filter="${family}" data-axis="family" aria-pressed="false">${FAMILY_LABEL[family] ?? family} ${manifest.charts.filter((entry) => entry.family === family).length}</button>`,
+  ),
+  `<span class="filter-sep" aria-hidden="true"></span>`,
+  ...modes.map(
+    (mode) =>
+      `<button type="button" class="filter" data-filter="${mode}" data-axis="mode" aria-pressed="false">${mode === 'dark' ? 'Dark' : 'Light'} ${manifest.charts.filter((entry) => entry.mode === mode).length}</button>`,
   ),
 ].join('\n        ');
 
 const cards = manifest.charts
   .map(
-    (entry) => `      <article class="card" data-family="${entry.family}" id="case-${entry.id}">
+    (entry) => `      <article class="card" data-family="${entry.family}" data-mode="${entry.mode}" id="case-${entry.id}">
         <div class="card__frame">
           <iframe src="${escape(entry.file)}" title="${escape(entry.chartName)} — ${escape(entry.title)}" loading="lazy" scrolling="no"></iframe>
         </div>
@@ -84,7 +91,7 @@ const cards = manifest.charts
             <span aria-hidden="true">·</span>
             <span>${escape(entry.chartName)}</span>
             <span aria-hidden="true">·</span>
-            <span>${escape(entry.themeName)}</span>
+            <span>${escape(entry.themeName)}</span>${entry.variant ? `<span aria-hidden="true">·</span><span>${escape(entry.variant)} pass</span>` : ''}
           </div>
           <h3>${escape(entry.title)}</h3>
           <p class="card__intent">${escape(entry.intent)}</p>
@@ -156,11 +163,11 @@ const html = `<!DOCTYPE html>
         untouched, the text is legible, the labels do not collide, and the design is not AI slop.
       </p>
       <div class="hero__actions">
-        <a class="btn" href="#gallery">See the 12 live charts</a>
+        <a class="btn" href="#gallery">See the 24 live charts</a>
         <a class="btn btn--ghost" href="https://github.com/youbilin/chartcraft-viz" target="_blank" rel="noopener">Source on GitHub ↗</a>
       </div>
       <div class="hero__stats">
-        <div class="stat"><span class="stat__value">${manifest.total}</span><span class="stat__label">Chart types</span></div>
+        <div class="stat"><span class="stat__value">12</span><span class="stat__label">Chart types</span></div>
         <div class="stat"><span class="stat__value">${manifest.themes.length}</span><span class="stat__label">Audited themes</span></div>
         <div class="stat"><span class="stat__value">4</span><span class="stat__label">Deterministic gates</span></div>
         <div class="stat"><span class="stat__value">&lt;200<span style="font-size:0.7em">ms</span></span><span class="stat__label">Verify budget</span></div>
@@ -242,11 +249,10 @@ const html = `<!DOCTYPE html>
       <div class="section__head">
         <div>
           <span class="section__eyebrow">Live gallery</span>
-          <h2>Twelve charts, all verified, all interactive.</h2>
+          <h2>Twenty-four charts, all verified, all interactive.</h2>
         </div>
         <p class="section__note">
-          Each frame below is the real generated file — hover any mark for its tooltip, and every chart carries
-          working SVG / PNG / CSV export buttons. Nothing here is a screenshot.
+          Each frame is a real generated file — twelve chart types, each shown twice on a different theme. Hover any mark for its tooltip; every chart carries working SVG / PNG / CSV export. Nothing here is a screenshot.
         </p>
       </div>
       <div class="filters" role="group" aria-label="Filter charts by relationship">
@@ -316,7 +322,7 @@ ${themeCards}
 
 <footer>
   <div class="wrap footer__inner">
-    <span>ChartCraft v0.2.0 · gallery built ${escape(manifest.generatedAt.slice(0, 10))} · ${manifest.passed}/${manifest.total} charts verified</span>
+    <span>ChartCraft v0.2.0 · ${manifest.total} charts · ${manifest.passed}/${manifest.total} verified · built ${escape(manifest.generatedAt.slice(0, 10))}</span>
     <span><a href="https://github.com/youbilin/chartcraft-viz" target="_blank" rel="noopener">GitHub</a> · MIT licensed · zero telemetry</span>
   </div>
 </footer>
@@ -324,18 +330,31 @@ ${themeCards}
 <script>
 (function () {
   'use strict';
-  var buttons = document.querySelectorAll('.filter');
-  var cards = document.querySelectorAll('#grid .card');
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.filter'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#grid .card'));
+  // Two independent axes so "Comparison + Dark" is expressible.
+  var active = { family: 'all', mode: 'all' };
 
-  Array.prototype.forEach.call(buttons, function (button) {
+  function apply() {
+    cards.forEach(function (card) {
+      var familyOk = active.family === 'all' || card.getAttribute('data-family') === active.family;
+      var modeOk = active.mode === 'all' || card.getAttribute('data-mode') === active.mode;
+      card.hidden = !(familyOk && modeOk);
+    });
+  }
+
+  buttons.forEach(function (button) {
     button.addEventListener('click', function () {
-      var target = button.getAttribute('data-filter');
-      Array.prototype.forEach.call(buttons, function (other) {
-        other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+      var axis = button.getAttribute('data-axis');
+      var value = button.getAttribute('data-filter');
+      active[axis] = active[axis] === value ? 'all' : value;
+      buttons.forEach(function (other) {
+        if (other.getAttribute('data-axis') !== axis) return;
+        var isAll = other.getAttribute('data-filter') === 'all';
+        var on = isAll ? active[axis] === 'all' : other.getAttribute('data-filter') === active[axis];
+        other.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
-      Array.prototype.forEach.call(cards, function (card) {
-        card.hidden = target !== 'all' && card.getAttribute('data-family') !== target;
-      });
+      apply();
     });
   });
 
