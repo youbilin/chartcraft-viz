@@ -129,15 +129,25 @@ export function niceDomain(
   return { domain, ticks };
 }
 
-/** Format an axis tick without fake precision. */
-export function formatTick(value: number, step?: number): string {
+/**
+ * Format an axis tick without fake precision.
+ *
+ * A tick row must be internally consistent: once any tick in the series is a
+ * round thousand we compact *all* of them, so an axis never reads
+ * "0 / 500 / 1k / 1500 / 2k".
+ */
+export function formatTick(value: number, step?: number, compact?: boolean): string {
+  // Zero is zero on every axis: never "0k", "0.0" or "-0".
+  if (value === 0) return '0';
   const abs = Math.abs(value);
+  const useCompact = compact ?? (abs >= 1000 && Number.isInteger(value / 1000));
+
   if (abs >= 1_000_000_000) return `${trimZero(value / 1_000_000_000)}B`;
   if (abs >= 1_000_000) return `${trimZero(value / 1_000_000)}M`;
-  if (abs >= 10_000) return `${trimZero(value / 1000)}k`;
+  if (useCompact) return `${trimZero(value / 1000)}k`;
 
   const decimals = step !== undefined && step > 0
-    ? Math.max(0, Math.min(4, -Math.floor(Math.log10(step)) + (step < 1 ? 0 : 0)))
+    ? Math.max(0, Math.min(4, -Math.floor(Math.log10(step))))
     : abs < 1
       ? 2
       : abs < 10
@@ -145,6 +155,31 @@ export function formatTick(value: number, step?: number): string {
         : 0;
 
   return trimZero(Number(value.toFixed(decimals)));
+}
+
+/**
+ * True when the tick row should be printed in compact "k/M" units.
+ *
+ * Two conditions, both needed: the largest tick is at least 10k, and every
+ * non-zero tick divides evenly into its unit. Otherwise an axis like
+ * 0/500/1k/1500/2k mixes notations and reads worse than plain numbers.
+ */
+export function ticksAreCompact(ticks: number[]): boolean {
+  const nonZero = ticks.filter((tick) => tick !== 0);
+  if (nonZero.length === 0) return false;
+  const largest = Math.max(...nonZero.map((tick) => Math.abs(tick)));
+  if (largest < 10_000) return false;
+  if (largest >= 1_000_000) {
+    return nonZero.every((tick) => Number.isInteger(tick / 1_000_000) || Number.isInteger(tick / 100_000));
+  }
+  return nonZero.every((tick) => Number.isInteger(tick / 1000));
+}
+
+/** Format a whole tick series consistently. */
+export function formatTickSeries(ticks: number[]): string[] {
+  const step = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : undefined;
+  const compact = ticksAreCompact(ticks);
+  return ticks.map((tick) => formatTick(tick, step, compact));
 }
 
 function trimZero(value: number): string {

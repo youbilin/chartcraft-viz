@@ -18,9 +18,15 @@ function render(input: ChartRenderInput): ChartRenderResult {
   const width = input.width;
   const height = input.height;
 
-  const firstColumnWidth = Math.min(
-    240,
-    Math.max(96, Math.max(...dataset.categories.map((label) => measureText(label, { fontSize: theme.typography.labelSize }))) + 20),
+  // The label column takes the width the longest label actually needs, capped so
+  // a single long category cannot starve the value columns.
+  const widestLabel = Math.max(
+    ...dataset.categories.map((label) => measureText(label, { fontSize: theme.typography.labelSize })),
+  );
+  // Label column: enough for the widest label, capped so values keep room.
+  const firstColumnWidth = Math.max(
+    120,
+    Math.min(width * 0.38, widestLabel + 24),
   );
 
   const outer = computeFrame({ canvasWidth: width, canvasHeight: height, leftPad: 20, rightPad: 20, topPad: 26, bottomPad: 24 });
@@ -97,7 +103,7 @@ function render(input: ChartRenderInput): ChartRenderResult {
     scene.text({
       x: outer.left,
       y: baseline,
-      text: truncate(category, firstColumnWidth - 8, theme.typography.labelSize),
+      text: truncate(category, firstColumnWidth - 6, theme.typography.labelSize),
       fontSize: theme.typography.labelSize,
       fontFamily: theme.typography.body,
       fill: 'var(--cc-ink)',
@@ -110,13 +116,21 @@ function render(input: ChartRenderInput): ChartRenderResult {
 
       if (value !== null && maxPerColumn[colIdx] > 0 && maxPerColumn[colIdx] !== Number.NEGATIVE_INFINITY) {
         const ratio = Math.max(0, Math.min(1, value / maxPerColumn[colIdx]));
+        // Anchor the bar to the right edge so it terminates exactly under the
+        // number it encodes instead of floating in the middle of the column.
+        // Reserve the number's own width so the bar never runs under the digits.
+        const numberWidth = measureText(formatValue(value), {
+          fontSize: theme.typography.labelSize,
+          fontWeight: 600,
+        });
+        const trackWidth = Math.max(0, valueColWidth - numberWidth - 8);
         scene.rect({
-          x: cellX,
-          y: baseline - 7,
-          w: Math.max(0, valueColWidth * ratio),
-          h: rowHeight * 0.32,
+          x: cellX + valueColWidth - numberWidth - 8 - trackWidth * ratio,
+          y: baseline - rowHeight * 0.30,
+          w: Math.max(0, trackWidth * ratio),
+          h: rowHeight * 0.26,
           fill: `var(--cc-series-${(colIdx % 6) + 1})`,
-          opacity: 0.14,
+          opacity: 0.16,
           role: 'table-bar',
         });
       }

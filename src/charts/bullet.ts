@@ -60,7 +60,8 @@ function render(input: ChartRenderInput): ChartRenderResult {
       y: y - rowHeight / 2,
       w: trackWidth,
       h: rowHeight,
-      fill: 'var(--cc-surface)',
+      fill: 'var(--cc-grid)',
+      opacity: 0.5,
       rx: 1,
       role: 'bullet-track',
       baseline: xScale(0),
@@ -116,12 +117,15 @@ function render(input: ChartRenderInput): ChartRenderResult {
       role: 'category-label',
     });
 
+    const attainment =
+      targetValue !== null && targetValue !== 0 ? (actualValue / targetValue) * 100 : null;
+
     scene.text({
       x: frame.left + trackWidth + 10,
       y: y + theme.typography.axisSize * 0.36,
       text: targetValue === null
         ? formatValue(actualValue)
-        : `${formatValue(actualValue)} / ${formatValue(targetValue)}`,
+        : `${formatValue(actualValue)} / ${formatValue(targetValue)}${attainment === null ? '' : `  (${Math.round(attainment)}%)`}`,
       fontSize: theme.typography.axisSize,
       fontFamily: theme.typography.mono,
       fill: 'var(--cc-muted)',

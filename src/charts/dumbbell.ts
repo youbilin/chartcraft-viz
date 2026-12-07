@@ -24,7 +24,7 @@ function render(input: ChartRenderInput): ChartRenderResult {
   const width = input.width;
 
   const labelWidth = Math.min(
-    220,
+    240,
     Math.max(...labels.map((label) => measureText(label, { fontSize: theme.typography.labelSize }))) + 8,
   );
 
@@ -39,9 +39,9 @@ function render(input: ChartRenderInput): ChartRenderResult {
     .map((point) => point.value)
     .filter((value): value is number => value !== null);
   const { domain, ticks } = niceDomain(Math.min(...values), Math.max(...values), {
-    count: 5,
+    count: 6,
     includeZero: false,
-    padRatio: 0.18,
+    padRatio: 0.1,
   });
 
   const xScale = (value: number): number =>

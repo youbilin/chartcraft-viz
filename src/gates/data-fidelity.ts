@@ -51,7 +51,8 @@ function buildAllowedValues(table: DataTable): { exact: Set<string>; nearShares:
     }
   }
 
-  // Row-wise pair differences/sums: dumbbell deltas, slope deltas, ratio tables.
+  // Row-wise pairs: dumbbell/slope deltas, and attainment ratios such as
+  // "420 of a 500 target" printed as 84%.
   for (const row of table.rows) {
     const numbers = table.numericColumns
       .map((column) => row[column])
@@ -63,6 +64,9 @@ function buildAllowedValues(table: DataTable): { exact: Set<string>; nearShares:
         add(delta);
         add(Math.abs(delta));
         if (numbers[j] !== 0) {
+          const ratio = (numbers[i] / numbers[j]) * 100;
+          add(ratio);
+          add(Math.abs(ratio));
           add(((numbers[i] - numbers[j]) / Math.abs(numbers[j])) * 100);
         }
       }

@@ -7,9 +7,10 @@
 
 import { niceDomain, formatValue } from '../core/scale.ts';
 import { buildManifest, createScene } from '../render/scene.ts';
-import { computeFrame, drawAxis, drawCategoryAxis } from '../render/layout.ts';
+import { computeFrame, drawAxis } from '../render/layout.ts';
 import type { ChartDefinition, ChartRenderInput, ChartRenderResult } from '../render/types.ts';
 import { escapeXml } from '../core/html.ts';
+import { wrapLabel } from '../core/text-metrics.ts';
 
 interface Step {
   label: string;
@@ -31,7 +32,7 @@ function render(input: ChartRenderInput): ChartRenderResult {
     leftPad: 66,
     rightPad: 40,
     topPad: 30,
-    bottomPad: 56,
+    bottomPad: 68,
   });
 
   const points = series.points.filter((point) => point.value !== null);
@@ -77,17 +78,29 @@ function render(input: ChartRenderInput): ChartRenderResult {
 
   const scene = createScene();
   drawAxis(scene, { theme, frame, ticks, scale: yScale, orientation: 'left', step });
-  drawCategoryAxis(
-    scene,
-    theme,
-    frame,
-    steps.map((item) => item.label),
-    (label) => {
-      const idx = steps.findIndex((item) => item.label === label);
-      return frame.left + slot * (idx + 0.5);
-    },
-    { every: 1, maxLabelWidth: Math.max(52, slot * 0.9) },
-  );
+
+  // Category labels wrap onto two lines and shrink slightly before truncating:
+  // a waterfall is read left to right, so its labels must stay identifiable.
+  const labelFont = Math.max(9, Math.min(theme.typography.axisSize, slot * 0.16));
+  const labelMaxWidth = Math.max(58, slot * 0.96);
+  const labelLines = steps.map((item) => wrapLabel(item.label, labelMaxWidth, labelFont, 2));
+  const lineHeight = labelFont * 1.22;
+
+  steps.forEach((item, idx) => {
+    const centerX = frame.left + slot * (idx + 0.5);
+    labelLines[idx].forEach((line, lineIdx) => {
+      scene.text({
+        x: centerX,
+        y: frame.bottom + labelFont + 10 + lineIdx * lineHeight,
+        text: line,
+        fontSize: labelFont,
+        fontFamily: theme.typography.body,
+        fill: 'var(--cc-muted)',
+        anchor: 'middle',
+        role: 'x-category',
+      });
+    });
+  });
 
   steps.forEach((item, idx) => {
     const centerX = frame.left + slot * (idx + 0.5);

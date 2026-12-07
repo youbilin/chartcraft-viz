@@ -24,11 +24,14 @@ function render(input: ChartRenderInput): ChartRenderResult {
   const showShares = total > 0 && values.every((value) => value >= 0);
 
   const width = input.width;
-  const labelWidth = Math.min(
-    220,
-    Math.max(
-      ...labels.map((label) => measureText(label, { fontSize: theme.typography.labelSize })),
-    ) + 8,
+  const labelWidth = Math.max(
+    110,
+    Math.min(
+      width * 0.3,
+      Math.max(
+        ...labels.map((label) => measureText(label, { fontSize: theme.typography.labelSize })),
+      ) + 8,
+    ),
   );
 
   const height = input.height;

@@ -20,17 +20,19 @@ function render(input: ChartRenderInput): ChartRenderResult {
 
   const labels = dataset.categories;
   const labelWidth = Math.min(
-    190,
+    230,
     Math.max(...labels.map((label) => measureText(label, { fontSize: theme.typography.labelSize }))) + 8,
   );
 
   const frame = computeHorizontalFrame({ canvasWidth: width, canvasHeight: height, topPad: 26, bottomPad: 48 }, labelWidth);
 
   const values = series.points.map((point) => point.value).filter((value): value is number => value !== null);
+  // A diverging axis must hug its extremes: padding a -88 bar out onto a -200
+  // axis wastes half the canvas and shrinks every real difference.
   const { domain, ticks } = niceDomain(Math.min(0, ...values), Math.max(0, ...values), {
-    count: 5,
+    count: 6,
     includeZero: true,
-    padRatio: 0.05,
+    padRatio: 0.01,
   });
 
   const xScale = (value: number): number =>
@@ -89,14 +91,25 @@ function render(input: ChartRenderInput): ChartRenderResult {
       role: 'category-label',
     });
 
+    // Outside the tip by default. When a negative bar ends too close to the
+    // category gutter, the label moves inside the bar so it never butts against
+    // the row's name.
+    const labelText = `${value >= 0 ? '+' : ''}${formatValue(value)}`;
+    const valueLabelWidth = measureText(labelText, {
+      fontSize: theme.typography.axisSize,
+      fontWeight: 600,
+    });
+    const outsideFits = !positive && x1 - 8 - valueLabelWidth >= frame.left + 10;
+    const insideBar = !positive && !outsideFits && barW > valueLabelWidth + 18;
+
     scene.text({
-      x: positive ? x1 + 8 : x1 - 8,
+      x: positive ? x1 + 8 : insideBar ? zeroX - 10 : x1 - 8,
       y: y + theme.typography.axisSize * 0.36,
-      text: `${value >= 0 ? '+' : ''}${formatValue(value)}`,
+      text: labelText,
       fontSize: theme.typography.axisSize,
       fontFamily: theme.typography.mono,
       fontWeight: 600,
-      fill: 'var(--cc-ink)',
+      fill: insideBar ? 'var(--cc-paper)' : 'var(--cc-ink)',
       anchor: positive ? 'start' : 'end',
       className: 'value-label',
       role: 'value-label',

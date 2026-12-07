@@ -8,7 +8,7 @@
  */
 
 import type { Theme } from '../core/themes.ts';
-import { formatTick } from '../core/scale.ts';
+import { formatTickSeries } from '../core/scale.ts';
 import { truncate } from '../core/text-metrics.ts';
 import type { Scene } from './scene.ts';
 import type { LayoutBlock, LayoutRect } from '../types.ts';
@@ -78,6 +78,10 @@ export function drawAxis(scene: Scene, input: AxisInput): void {
   const { theme, frame, ticks, scale, orientation } = input;
   const fontSize = theme.typography.axisSize;
   const suffix = input.labelSuffix ?? '';
+  // One formatting decision for the whole tick row, so the axis never mixes
+  // "500" with "1k".
+  const labels = new Map<number, string>();
+  formatTickSeries(ticks).forEach((label, idx) => labels.set(ticks[idx], label));
 
   if (orientation === 'left') {
     for (const tick of ticks) {
@@ -98,7 +102,7 @@ export function drawAxis(scene: Scene, input: AxisInput): void {
       scene.text({
         x: frame.left - 12,
         y: y + fontSize * 0.36,
-        text: `${formatTick(tick, input.step)}${suffix}`,
+        text: `${labels.get(tick) ?? String(tick)}${suffix}`,
         fontSize,
         fontFamily: theme.typography.mono,
         fill: 'var(--cc-muted)',
@@ -132,7 +136,7 @@ export function drawAxis(scene: Scene, input: AxisInput): void {
     scene.text({
       x,
       y: frame.bottom + fontSize + 8,
-      text: `${formatTick(tick, input.step)}${suffix}`,
+      text: `${labels.get(tick) ?? String(tick)}${suffix}`,
       fontSize,
       fontFamily: theme.typography.mono,
       fill: 'var(--cc-muted)',

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T11:19:18.020Z",
+  "generatedAt": "2026-12-07T11:29:18.246Z",
   "total": 12,
   "passed": 12,
   "themes": [
@@ -40,7 +40,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 7.63,
+      "durationMs": 8.49,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -79,7 +79,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 3.9,
+      "durationMs": 4.76,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -118,7 +118,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.74,
+      "durationMs": 2.15,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -157,7 +157,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.46,
+      "durationMs": 1.6,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -196,7 +196,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.28,
+      "durationMs": 1.23,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -211,7 +211,7 @@
         {
           "gate": "layout-overflow",
           "status": "pass",
-          "summary": "Geometry verified: 18 label box(es), 0 collision(s), nothing outside the 860×450 canvas."
+          "summary": "Geometry verified: 22 label box(es), 0 collision(s), nothing outside the 860×450 canvas."
         },
         {
           "gate": "editorial-lint",
@@ -235,12 +235,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.36,
+      "durationMs": 1.48,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 10 rendered number(s)."
+          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 12 rendered number(s)."
         },
         {
           "gate": "color-contrast",
@@ -250,7 +250,7 @@
         {
           "gate": "layout-overflow",
           "status": "pass",
-          "summary": "Geometry verified: 16 label box(es), 0 collision(s), nothing outside the 860×368 canvas."
+          "summary": "Geometry verified: 18 label box(es), 0 collision(s), nothing outside the 860×368 canvas."
         },
         {
           "gate": "editorial-lint",
@@ -267,19 +267,19 @@
       "intent": "Show a full distribution per category without losing individual observations.",
       "theme": "noir",
       "themeName": "Minimal Noir",
-      "title": "Adoption accelerated sharply after the 2023 inflection",
-      "subtitle": "Annual agent-drafted share of pull requests (%)",
+      "title": "Review time doubles from solo projects to enterprise repos",
+      "subtitle": "Minutes from pull request open to first substantive review",
       "file": "charts/beeswarm.html",
-      "dataFile": "data/agent-adoption.csv",
+      "dataFile": "data/review-times.csv",
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.29,
+      "durationMs": 2.27,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 11 rendered number(s)."
+          "summary": "Verified 32 embedded record(s) against 64 source cell(s) and 6 rendered number(s)."
         },
         {
           "gate": "color-contrast",
@@ -289,7 +289,7 @@
         {
           "gate": "layout-overflow",
           "status": "pass",
-          "summary": "Geometry verified: 11 label box(es), 0 collision(s), nothing outside the 860×460 canvas."
+          "summary": "Geometry verified: 10 label box(es), 0 collision(s), nothing outside the 860×460 canvas."
         },
         {
           "gate": "editorial-lint",
@@ -313,12 +313,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.68,
+      "durationMs": 3.17,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 9 embedded record(s) against 36 source cell(s) and 6 rendered number(s)."
+          "summary": "Verified 9 embedded record(s) against 36 source cell(s) and 8 rendered number(s)."
         },
         {
           "gate": "color-contrast",
@@ -328,7 +328,7 @@
         {
           "gate": "layout-overflow",
           "status": "pass",
-          "summary": "Geometry verified: 9 label box(es), 0 collision(s), nothing outside the 860×440 canvas."
+          "summary": "Geometry verified: 11 label box(es), 0 collision(s), nothing outside the 860×300 canvas."
         },
         {
           "gate": "editorial-lint",
@@ -345,19 +345,19 @@
       "intent": "Track actual performance against a target on a compact horizontal track.",
       "theme": "financial-times",
       "themeName": "Financial Times",
-      "title": "Seats beat quota in Q3 and Q4 while capacity stayed flat",
-      "subtitle": "Licensed seats vs quota vs provisioned capacity",
+      "title": "Seats closed 82% of the gap to quota while capacity sat idle",
+      "subtitle": "Licensed seats vs quota vs provisioned capacity, FY2026",
       "file": "charts/bullet.html",
       "dataFile": "data/quota.csv",
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.54,
+      "durationMs": 2.25,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 4 embedded record(s) against 16 source cell(s) and 16 rendered number(s)."
+          "summary": "Verified 4 embedded record(s) against 16 source cell(s) and 20 rendered number(s)."
         },
         {
           "gate": "color-contrast",
@@ -391,7 +391,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 5.2,
+      "durationMs": 5.68,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -423,14 +423,14 @@
       "intent": "Lead a report with headline numbers, each carrying its own trend sparkline.",
       "theme": "economist",
       "themeName": "The Economist",
-      "title": "Every region closed the quarter above 30% agent-drafted",
+      "title": "North America and Asia-Pacific ended above 30%, Europe just short",
       "subtitle": "Share of agent-drafted pull requests, W1–W9 2026 (%)",
       "file": "charts/kpi-card.html",
       "dataFile": "data/weekly-series.csv",
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.96,
+      "durationMs": 3.74,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -469,7 +469,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 0.93,
+      "durationMs": 0.77,
       "gates": [
         {
           "gate": "data-fidelity",

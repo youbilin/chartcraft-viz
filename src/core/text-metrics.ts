@@ -154,3 +154,47 @@ export function truncate(text: string, maxWidth: number, fontSize: number): stri
   }
   return out.length > 0 ? `${out}…` : `${[...text][0] ?? ''}…`;
 }
+
+/**
+ * Wrap a label onto at most `maxLines` lines, each fitting `maxWidth`.
+ * The last line is ellipsized when the text still does not fit.
+ */
+export function wrapLabel(
+  text: string,
+  maxWidth: number,
+  fontSize: number,
+  maxLines = 2,
+): string[] {
+  const usable = maxWidth / 1.12;
+  const approx = (value: string): number => {
+    let width = 0;
+    for (const ch of value) {
+      width += (ch.codePointAt(0) ?? 32) > 0x2e80 ? fontSize : fontSize * 0.55;
+    }
+    return width;
+  };
+  if (approx(text) <= usable) return [text];
+
+  const words = text.split(/\s+/);
+  const lines: string[] = [];
+  let current = '';
+
+  for (const word of words) {
+    const candidate = current === '' ? word : `${current} ${word}`;
+    if (approx(candidate) <= usable || current === '') {
+      current = candidate;
+      continue;
+    }
+    lines.push(current);
+    current = word;
+    if (lines.length === maxLines - 1) break;
+  }
+  if (current !== '' && lines.length < maxLines) lines.push(current);
+
+  const consumed = lines.join(' ').length;
+  if (consumed < text.length) {
+    const lastIndex = lines.length - 1;
+    lines[lastIndex] = truncate(`${lines[lastIndex]} ${text.slice(consumed).trim()}`, maxWidth, fontSize);
+  }
+  return lines;
+}

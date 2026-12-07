@@ -18,7 +18,9 @@ function render(input: ChartRenderInput): ChartRenderResult {
   const height = input.height;
   const count = dataset.series.length;
 
-  const cols = count <= 2 ? count : count <= 4 ? 2 : 3;
+  // Never leave a hole in the grid: 1–3 panels sit in one row, 4 in a 2×2,
+  // 5–6 in a 3×2, and anything larger keeps three columns.
+  const cols = count <= 3 ? count : count <= 4 ? 2 : 3;
   const rowsCount = Math.ceil(count / cols);
 
   const outer = computeFrame({ canvasWidth: width, canvasHeight: height, leftPad: 54, rightPad: 18, topPad: 14, bottomPad: 34 });
@@ -26,6 +28,11 @@ function render(input: ChartRenderInput): ChartRenderResult {
   const gutterY = 34;
   const panelW = (outer.innerWidth - gutterX * (cols - 1)) / cols;
   const panelH = (outer.innerHeight - gutterY * (rowsCount - 1)) / rowsCount;
+  // A partially filled last row is centred, not left-aligned with a hole.
+  const rowCount = (rowIdx: number): number => {
+    const remaining = count - rowIdx * cols;
+    return Math.min(cols, Math.max(0, remaining));
+  };
 
   const values = dataset.series.flatMap((series) =>
     series.points.map((point) => point.value).filter((value): value is number => value !== null),
@@ -45,7 +52,10 @@ function render(input: ChartRenderInput): ChartRenderResult {
   dataset.series.forEach((series, idx) => {
     const col = idx % cols;
     const row = Math.floor(idx / cols);
-    const x0 = outer.left + col * (panelW + gutterX);
+    const itemsInRow = rowCount(row);
+    const rowWidth = itemsInRow * panelW + (itemsInRow - 1) * gutterX;
+    const rowOffset = (outer.innerWidth - rowWidth) / 2;
+    const x0 = outer.left + rowOffset + col * (panelW + gutterX);
     const y0 = outer.top + row * (panelH + gutterY);
     const innerTop = y0 + 24;
     const innerBottom = y0 + panelH;
@@ -194,8 +204,10 @@ export const smallMultiples: ChartDefinition = {
   maxSeries: 12,
   preferredHeight: (dataset) => {
     const panels = dataset.series.length;
-    const rows = panels <= 2 ? 1 : panels <= 4 ? 2 : Math.ceil(panels / 3);
-    return Math.max(320, 96 + rows * 172);
+    const cols = panels <= 3 ? panels : panels <= 4 ? 2 : 3;
+    const rows = Math.ceil(panels / cols);
+    // One row of panels reads best at ~230px tall; each extra row adds 190px.
+    return Math.max(300, 84 + rows * 190 + (rows - 1) * 26);
   },
   render,
 };

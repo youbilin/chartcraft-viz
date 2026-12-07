@@ -10,7 +10,7 @@ import { computeFrame } from '../render/layout.ts';
 import type { ChartDefinition, ChartRenderInput, ChartRenderResult } from '../render/types.ts';
 import { formatValue, formatTick, niceDomain, band } from '../core/scale.ts';
 import { escapeXml } from '../core/html.ts';
-import { boxesOverlap } from '../core/text-metrics.ts';
+import { boxesOverlap, wrapLabel } from '../core/text-metrics.ts';
 
 interface Placed {
   x: number;
@@ -32,7 +32,7 @@ function render(input: ChartRenderInput): ChartRenderResult {
     leftPad: 64,
     rightPad: 30,
     topPad: 22,
-    bottomPad: 56,
+    bottomPad: 60,
   });
 
   const allValues = dataset.series.flatMap((series) =>
@@ -158,16 +158,20 @@ function render(input: ChartRenderInput): ChartRenderResult {
     }
   });
 
+  const bandWidth = xBand.bandwidth;
   dataset.categories.forEach((category) => {
-    scene.text({
-      x: xBand.center(category),
-      y: frame.bottom + theme.typography.axisSize + 14,
-      text: category,
-      fontSize: theme.typography.axisSize,
-      fontFamily: theme.typography.body,
-      fill: 'var(--cc-muted)',
-      anchor: 'middle',
-      role: 'x-category',
+    const lines = wrapLabel(category, bandWidth, theme.typography.axisSize, 2);
+    lines.forEach((line, lineIdx) => {
+      scene.text({
+        x: xBand.center(category),
+        y: frame.bottom + theme.typography.axisSize + 14 + lineIdx * theme.typography.axisSize * 1.2,
+        text: line,
+        fontSize: theme.typography.axisSize,
+        fontFamily: theme.typography.body,
+        fill: 'var(--cc-muted)',
+        anchor: 'middle',
+        role: 'x-category',
+      });
     });
   });
 
