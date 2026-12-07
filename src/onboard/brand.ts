@@ -8,6 +8,7 @@
  */
 
 import { auditTheme, type Theme } from '../core/themes.ts';
+import { paletteMinDeltaE, synthesizeSeries } from '../core/palette.ts';
 import {
   contrastRatio,
   deltaE2000,
@@ -162,28 +163,26 @@ function ensureContrast(color: Rgb, background: Rgb, target: number, darker: boo
 }
 
 function buildSeries(accent: Rgb, paper: Rgb): string[] {
-  const base = [accent];
-  const angles = [0, 205, 145, 275, 32, 330];
-  for (let i = 1; i < 6; i += 1) {
-    const h = (hueOf(accent) + angles[i]) % 360;
-    const light = lightnessOf(paper) > 0.5 ? 0.42 : 0.66;
-    const sat = Math.min(0.72, Math.max(0.35, saturationOf(accent)));
-    base.push(hslToHex(h, sat, light));
-  }
+  const { series } = synthesizeSeriesColors(accent, paper, 6);
+  return series;
+}
 
-  // Repair any pair that collapses under CVD.
-  for (let i = 0; i < base.length; i += 1) {
-    for (let j = i + 1; j < base.length; j += 1) {
-      const a = parseColor(base[i]);
-      const b = parseColor(base[j]);
-      if (!a || !b) continue;
-      if (deltaE2000(a, b) < 14) {
-        const shifted = hslToHex((hueOf(b) + 40) % 360, saturationOf(b), lightnessOf(b));
-        base[j] = shifted;
-      }
-    }
-  }
-  return base;
+/** Repair-aware series builder: seeds from the accent, then fixes the worst pair. */
+function synthesizeSeriesColors(
+  accent: Rgb,
+  paper: Rgb,
+  count: number,
+): { series: string[]; minDeltaE: number } {
+  const dark = lightnessOf(paper) < 0.5;
+  const palette = synthesizeSeries({
+    paper: toHex(paper),
+    accent: toHex(accent),
+    count,
+    dark,
+    minDeltaE: 12,
+    minContrast: 3,
+  });
+  return { series: palette, minDeltaE: paletteMinDeltaE(palette) };
 }
 
 function hslToHex(h: number, s: number, l: number): string {

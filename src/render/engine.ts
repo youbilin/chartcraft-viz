@@ -36,7 +36,8 @@ export interface RenderResult {
 }
 
 function defaultTitle(dataset: ChartDataset): string {
-  const value = dataset.numericColumns.find((column) => column !== dataset.categoryColumn) ?? 'value';
+  const value =
+    dataset.table.numericColumns.find((column) => column !== dataset.categoryColumn) ?? 'value';
   const first = dataset.series[0]?.points.find((point) => point.value !== null)?.value;
   const last = [...(dataset.series[0]?.points ?? [])].reverse().find((point) => point.value !== null)?.value;
   const label = `${value} by ${dataset.categoryColumn}`;

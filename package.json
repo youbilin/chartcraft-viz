@@ -38,6 +38,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@types/node": "^22.20.7",
     "playwright": "^1.65.2",
     "typescript": "^5.8.0"
   }

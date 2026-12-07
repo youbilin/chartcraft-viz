@@ -22,7 +22,18 @@ interface LintContext {
   svgTexts: string[];
   rows: Record<string, unknown>[];
   categories: number;
+  /** Chart type from the layout manifest, when present. */
+  chartType: string;
+  /** True when the category axis is a time axis rather than discrete groups. */
+  temporal: boolean;
 }
+
+/**
+ * Category-count rules only make sense for charts whose x axis is a bag of
+ * discrete groups. A line, panel grid, sparkline or time-ordered table can carry
+ * twenty periods perfectly well.
+ */
+const GROUPED_CHARTS = new Set(['ranked-bar', 'heatmap', 'beeswarm', 'diverging-bar', 'data-table']);
 
 const GENERIC_TITLES = [
   /^chart$/i,
@@ -219,8 +230,10 @@ const RULES: Rule[] = [
   },
   {
     code: 'TOO_MANY_CATEGORIES',
-    test: ({ rows, categories }) => {
+    test: ({ rows, categories, chartType, temporal }) => {
+      const isGrouped = !temporal && (chartType === '' || GROUPED_CHARTS.has(chartType));
       if (rows.length === 0) return null;
+      if (!isGrouped) return null;
       if (categories <= 7) return null;
       const hasOther = rows.some((row) =>
         Object.values(row).some((value) => typeof value === 'string' && /^(other|其他|其它)$/i.test(value.trim())),
@@ -486,14 +499,32 @@ export function checkEditorialLint(html: string): GateResult {
   try {
     const dataset = parseChartData(html);
     if (dataset) {
-      rows = dataset.rows as unknown as Record<string, unknown>[];
-      categories = dataset.rows.length;
+      rows = dataset.table.rows as unknown as Record<string, unknown>[];
+      categories = dataset.categories.length;
     }
   } catch {
     rows = [];
   }
 
-  const ctx: LintContext = { html, visible, textContent, svgTexts, rows, categories };
+  let chartType = '';
+  let temporal = false;
+  try {
+    const dataset = parseChartData(html);
+    if (dataset) temporal = dataset.numericCategory;
+  } catch {
+    temporal = false;
+  }
+  const manifestMatch = /<script\b[^>]*\bid\s*=\s*["']chart-layout["'][^>]*>([\s\S]*?)<\/script>/i.exec(html);
+  if (manifestMatch) {
+    try {
+      const parsed = JSON.parse(manifestMatch[1].trim()) as { chartType?: string };
+      chartType = parsed.chartType ?? '';
+    } catch {
+      chartType = '';
+    }
+  }
+
+  const ctx: LintContext = { html, visible, textContent, svgTexts, rows, categories, chartType, temporal };
   const issues: GateIssue[] = [];
 
   for (const rule of RULES) {

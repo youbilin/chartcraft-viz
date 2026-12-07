@@ -1,82 +1,188 @@
-# chartcraft-viz
+# ChartCraft
 
-> **Stop shipping ugly AI charts with hallucinated numbers.**
-> 将《经济学人》与《金融时报》级信息设计规范编码化，自带四道确定性校验门的跨 Agent 数据可视化引擎，从 CSV/JSON 一键产出零构建、零篡改、可交互发表的单文件 HTML / SVG / PNG。
+**Stop shipping charts with numbers nobody checked.**
 
-## 一句话定位
-
-一个结合 **渐进式出版级排版 Skill (`SKILL.md`)** 与 **四道确定性视觉/数据校验 CLI (`npx chartcraft`)** 的开源项目，让 Claude Code、Codex、Cursor、OpenCode 与 Gemini CLI 稳定产出可直接放进周报、论文与融资 BP 的数据图表。
-
-## 解决的痛点
-
-1. **纯 Markdown 提示词无法约束像素**：大模型常常生成配色廉价、标签重叠、对比度不达标甚至误用双 Y 轴的“AI 味”默认图。
-2. **数据静默篡改与幻觉风险**：大模型手写 SVG 坐标或汇总标签时容易“顺手四舍五入”或编造数字，专业用户不敢直接引用。
-3. **多 Skill 上下文膨胀**：社区已验证同时加载大量设计规范会导致规则互殴并迅速吃光上下文窗口。
-4. **摆脱重型前端构建链**：不绑死庞大前端图表库与打包器，直接交付双击即开、含交互 Tooltip 的自包含单文件 HTML。
-
-## 技术选型理由
-
-- **TypeScript + Node.js（>=22.18 原生 TS ESM，零运行时依赖）**：
-  - 核心校验引擎（数据比对、WCAG/色盲色差核算、SVG 几何边界检测、反 Slop 审计）单人即可快速闭环，且跨 Windows/macOS/Linux 几乎零系统维护负担。
-  - MVP 骨架采用纯 Node 原生 TypeScript 运行，无需繁琐构建步骤；后续可选挂载 Playwright 进行像素级 `getBoundingClientRect()` 精检。
-- **渐进式按需加载 `skills/SKILL.md`**：入口路由严格控制在 120 行以内，先做数据关系诊断，再按需加载唯一对应的 `skills/references/chart-*.md` 模板。
-
-## 目录结构说明
-
-```text
-chartcraft-viz/
-├── .env.example                       # 环境变量示例（默认主题、WCAG 阈值、可选浏览器精检开关）
-├── .gitignore                         # Git 忽略规则
-├── package.json                       # Node ESM 脚本与 CLI 二进制入口声明
-├── tsconfig.json                      # 严格 TypeScript 校验配置（erasableSyntaxOnly）
-├── README.md                          # 项目定位、痛点、技术选型与本地快速启动
-├── ROADMAP.md                         # 核心架构、P0/P1/P2 计划、高星增长策略与避坑指南
-├── docs/
-│   ├── ARCHITECTURE.md                # 四段式闭环架构说明
-│   └── PRIVACY.md                     # 零遥测、本地优先与显式联网边界声明
-├── skills/
-│   ├── SKILL.md                       # 精简主控路由（<120 行，渐进式加载入口）
-│   └── references/
-│       └── chart-annotated-line.md    # 出版级带注释折线图参考模板（骨架示例）
-├── src/
-│   ├── cli.ts                         # CLI 入口（verify / onboard / export 命令）
-│   ├── verifier.ts                    # 四道门禁串联编排器
-│   ├── types.ts                       # 门禁结果与报告类型定义
-│   └── gates/
-│       ├── data-fidelity.ts           # 门禁一：#chart-data 与源 CSV 数据保真校验
-│       ├── color-contrast.ts          # 门禁二：WCAG AA 对比度与色盲分离校验
-│       ├── layout-overflow.ts         # 门禁三：SVG viewBox 与几何防重叠检测
-│       └── editorial-lint.ts          # 门禁四：出版级反 Slop 风格审计
-└── tests/
-    ├── verifier.test.ts               # node:test 自动化测试（覆盖通过与篡改失败场景）
-    └── fixtures/
-        ├── sample-chart.html          # 自包含单文件 HTML 测试夹具
-        └── sample-data.csv            # 示例 CSV 数据源
-```
-
-## 本地启动与验证
-
-环境要求：**Node.js >= 22.18.0**（本机无需提前 `npm install`，零外部依赖即可直接运行当前骨架）。
+A publication-grade chart engine that an AI agent can drive — and a deterministic
+four-gate verifier that proves the result before anyone puts it in a deck.
 
 ```bash
-cd chartcraft-viz
-
-# 1. 查看 CLI 帮助
-node src/cli.ts --help
-
-# 2. 对示例单文件图表执行四道确定性校验
-node src/cli.ts verify tests/fixtures/sample-chart.html --source tests/fixtures/sample-data.csv
-
-# 3. 运行单元测试
-node --test tests/verifier.test.ts
+chartcraft render data/adoption.csv --chart annotated-line --theme economist \
+  --title "Agent-written pull requests more than tripled since 2023" \
+  --subtitle "Share of sampled pull requests drafted with coding agents (%), 2021–2026" \
+  --source "Source: ChartCraft Sample Benchmark (2026)" \
+  --out out/adoption.html
 ```
 
-预期终端输出：
 ```text
-[PASS] data-fidelity: Verified 4 embedded data record(s) in #chart-data.
-[PASS] color-contrast: Semantic color tokens present and WCAG AA foreground/background contrast passed.
-[PASS] layout-overflow: SVG container and responsive viewBox structure verified.
-[PASS] editorial-lint: Editorial hierarchy and anti-slop lint rules passed.
+[PASS] data-fidelity 1.4ms
+       Verified 6 embedded record(s) against 12 source cell(s) and 14 rendered number(s).
+[PASS] color-contrast 1.0ms
+       WCAG AA contrast passed (ink 15.85:1) and 6 series stay ≥ ΔE 12 under CVD.
+[PASS] layout-overflow 0.5ms
+       Geometry verified: 15 label box(es), 0 collision(s), nothing outside the 860×430 canvas.
+[PASS] editorial-lint 2.8ms
+       All 23 editorial rules passed (title, provenance, palette discipline, zero slop).
 
-4/4 editorial checks passed
+4/4 editorial checks passed (6.5ms, chartcraft v0.2.0)
 ```
+
+**[▶ Live gallery — 12 charts, all verified, all interactive](https://youbilin.github.io/chartcraft-viz/)**
+
+---
+
+## Why it exists
+
+Ask a model for a chart and you get three failure modes at once:
+
+1. **Fabricated numbers.** A value gets rounded, a row gets dropped, or a label is
+   hand-typed with a number the source never contained.
+2. **Illegible output.** Low-contrast grey-on-grey text, red/green series that
+   vanish for the 8% of men with deuteranopia, labels stacked on each other.
+3. **Default-slop design.** 3D pies, drop shadows, rainbow palettes, dual Y axes,
+   a legend nobody reads and a title that says "Revenue Chart".
+
+ChartCraft's answer is not a longer prompt. It is a **renderer that only emits
+data-derived geometry** plus **four gates that fail loudly** when anything drifts.
+The model keeps the editorial judgement; the code keeps the arithmetic and the
+pixels honest.
+
+## Install
+
+```bash
+git clone https://github.com/youbilin/chartcraft-viz
+cd chartcraft-viz
+node src/cli.ts --help          # Node >= 22.18, no install step, zero runtime deps
+```
+
+Optional, only for PNG rasterising from the terminal:
+
+```bash
+npm i -D playwright && npx playwright install chromium   # best fidelity
+# or: npm i -D @resvg/resvg-js   /   npm i -D sharp
+```
+
+Browsers export PNG from the generated HTML with no dependency at all.
+
+## The four gates
+
+| Gate | Question it answers | Codes |
+| --- | --- | --- |
+| **01 Data fidelity** | Does every cell in `#chart-data` match the source, and is every number printed in the SVG derivable from it? | `VALUE_MISMATCH`, `ROW_COUNT_MISMATCH`, `UNVERIFIED_RENDERED_NUMBER` |
+| **02 Colour & CVD** | Are ink/muted/accent at WCAG AA, and do all six series stay perceptually separate under deuteranopia, protanopia and tritanopia? | `WCAG_AA_CONTRAST_FAIL`, `CVD_SERIES_COLLISION`, `SERIES_NEAR_DUPLICATE` |
+| **03 Geometry** | Do real label bounding boxes collide, leave the viewBox, or does a bar hide a truncated baseline? | `LABEL_COLLISION`, `LABEL_OUT_OF_CANVAS`, `BAR_BASELINE_TRUNCATED` |
+| **04 Anti-slop** | Is there a takeaway title, a dated source, a disciplined palette, and none of 23 editorial anti-patterns? | `GENERIC_TITLE`, `DUAL_Y_AXIS`, `EXTERNAL_SCRIPT`, … |
+
+All four are pure functions of the HTML plus optional source data: no browser, no
+network, no randomness. The whole suite runs in **under 10 ms** on a normal chart
+and is asserted against a **200 ms budget** in CI.
+
+### How the fidelity gate avoids false confidence
+
+`#chart-data` is compared cell by cell, then every numeric literal in every
+`<text>`/`<tspan>` node is checked against the set of numbers the data can
+legitimately produce: raw values, totals, means, min/max, consecutive deltas,
+growth rates, running totals, row/column counts, and largest-remainder share
+allocations. Anything outside that envelope — including a hand-typed percentage —
+fails with `UNVERIFIED_RENDERED_NUMBER`.
+
+## 12 chart types
+
+| Family | Template | Use when |
+| --- | --- | --- |
+| Trend | `annotated-line` | a metric moves over time and one moment explains it |
+| Trend | `small-multiples` | 3–12 series; compare shape, not size |
+| Comparison | `ranked-bar` | ranking is the message |
+| Comparison | `dumbbell` | two states, and the gap is the story |
+| Comparison | `slope` | two periods, many categories, who gained/lost |
+| Comparison | `bullet` | actual vs target per KPI |
+| Comparison | `data-table` | exact numbers matter more than shape |
+| Composition | `waterfall` | gains and losses bridge an opening to a closing total |
+| Composition | `kpi-card` | headline figures with their own sparkline |
+| Deviation | `diverging-bar` | values straddle a meaningful zero |
+| Distribution | `heatmap` | intensity across two categorical dimensions |
+| Distribution | `beeswarm` | the full distribution, no binning decisions |
+
+`chartcraft types` lists them; `skills/references/chart-<kind>.md` documents each
+one's structure, marks, axis policy and failure modes.
+
+## Four themes, one token contract
+
+| id | Voice | paper | accent | min CVD ΔE |
+| --- | --- | --- | --- | --- |
+| `economist` | newsprint, serif | `#F6F3EC` | `#C41E22` | 13.3 |
+| `financial-times` | pale claret, teal | `#FFF1E5` | `#0D7680` | 13.5 |
+| `nyt` | white, cobalt | `#FFFFFF` | `#326891` | 14.2 |
+| `noir` | near-black, amber | `#111315` | `#F0A72B` | 13.1 |
+
+Templates never reference a literal colour; every mark reads `var(--cc-*)`.
+`chartcraft themes` re-audits all four on demand, and `chartcraft onboard <url>`
+extracts a brand palette from any site, then repairs each role until it clears
+WCAG before writing it to disk.
+
+## Output artifact
+
+One self-contained `.html` file per chart:
+
+- inline SVG, inline CSS, inline JS — **zero external requests**, works offline
+- hover/focus tooltips on every data mark, keyboard reachable
+- working **SVG / PNG / CSV export** buttons in the page itself
+- embedded `#chart-data` (verbatim source rows) and `#chart-layout` (the geometry
+  manifest Gate 3 verifies)
+- `prefers-reduced-motion` and print styles included
+
+## Commands
+
+```bash
+chartcraft render <data.csv|.json> --chart <kind> [--theme nyt] [--out file.html]
+chartcraft verify <chart.html> [--source data.csv] [--json]
+chartcraft export <chart.html> [--svg|--png] [--out path] [--scale 2]
+chartcraft onboard <url> [--out brand-theme.json]
+chartcraft themes [--json]
+chartcraft types  [--json]
+```
+
+`verify` exits `1` on any gate failure and `--json` emits a machine-readable
+report, so CI can gate a pull request on the receipt.
+
+## Using it as an agent skill
+
+`skills/SKILL.md` is the 87-line router: diagnose the relationship → read exactly
+one reference file → render → verify → fix only what the gate reported. Drop the
+`skills/` folder into Claude Code, Codex, Cursor, OpenCode or Gemini CLI as a
+skill and the agent gets both the editorial rules and the verifier loop.
+
+## Development
+
+```bash
+npm test                 # 53 tests: gates, colour science, data, render, perf
+node scripts/build-gallery.ts   # renders + verifies all 12 cases, fails on any gate
+node scripts/build-site.ts      # regenerates the static gallery page
+npx tsc --noEmit         # types only, no build output
+```
+
+Layout:
+
+```text
+src/core/        colour science, CSV/JSON ingestion, themes, palette, scales
+src/gates/       the four deterministic gates
+src/charts/      the 12 templates
+src/render/      scene graph, layout manifest, document assembler, client runtime
+src/export/      variable-freezing SVG export, optional PNG rasterisers
+src/onboard/     brand palette extraction with WCAG repair
+skills/          SKILL.md router + 13 references
+scripts/         gallery and site builders (both run in CI)
+data/            sample datasets used by the gallery and the tests
+```
+
+中文说明见 [README.zh-CN.md](README.zh-CN.md)。
+
+## Privacy
+
+Zero telemetry. Verification, rendering and export run entirely locally. The only
+command that touches the network is the explicit `chartcraft onboard <url>`, which
+performs a single capped GET (plus at most one stylesheet) and stores nothing
+remotely. See [docs/PRIVACY.md](docs/PRIVACY.md).
+
+## License
+
+MIT.

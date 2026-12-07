@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T11:13:03.315Z",
+  "generatedAt": "2026-12-07T11:15:59.081Z",
   "total": 12,
   "passed": 12,
   "themes": [
@@ -40,7 +40,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 9.96,
+      "durationMs": 8.68,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -79,7 +79,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 5.36,
+      "durationMs": 4.39,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -118,7 +118,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 3.18,
+      "durationMs": 1.97,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -157,7 +157,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.96,
+      "durationMs": 1.44,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -196,7 +196,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.45,
+      "durationMs": 1.32,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -235,7 +235,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.15,
+      "durationMs": 1.07,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -274,7 +274,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.07,
+      "durationMs": 1.13,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -313,7 +313,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 4.99,
+      "durationMs": 2.37,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -352,7 +352,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.26,
+      "durationMs": 1.63,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -391,7 +391,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 6.12,
+      "durationMs": 3.95,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -430,7 +430,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 4.46,
+      "durationMs": 3.05,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -469,7 +469,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.7,
+      "durationMs": 1.18,
       "gates": [
         {
           "gate": "data-fidelity",
