@@ -77,6 +77,20 @@ All four are pure functions of the HTML plus optional source data: no browser, n
 network, no randomness. The whole suite runs in **under 10 ms** on a normal chart
 and is asserted against a **200 ms budget** in CI.
 
+### Optional pixel pass
+
+The layout gate estimates text width from a deliberately conservative glyph
+table. `--browser-check` adds the ground truth: the chart is rendered in Chromium
+and every label is measured with `getBoundingClientRect()`. A **measured** overlap
+fails Gate 3 even when the estimate passed, and the report carries the calibration
+number (`worstWidthRatio`) showing how much of the safety margin is actually in
+use. It is a refinement, never a dependency — without a browser the suite still
+runs, and the report says which mode it used.
+
+```bash
+chartcraft verify out/chart.html --source data/adoption.csv --browser-check
+```
+
 ### How the fidelity gate avoids false confidence
 
 `#chart-data` is compared cell by cell, then every numeric literal in every
@@ -135,7 +149,7 @@ One self-contained `.html` file per chart:
 
 ```bash
 chartcraft render <data.csv|.json> --chart <kind> [--theme nyt] [--out file.html]
-chartcraft verify <chart.html> [--source data.csv] [--json]
+chartcraft verify <chart.html> [--source data.csv] [--browser-check] [--json]
 chartcraft export <chart.html> [--svg|--png] [--out path] [--scale 2]
 chartcraft onboard <url> [--out brand-theme.json]
 chartcraft themes [--json]

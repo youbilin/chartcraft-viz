@@ -70,6 +70,33 @@ function boxesFromTextNodes(html: string): Box[] {
 /** Nudge tiny incidental touching (antialiasing) but keep real overlaps. */
 const COLLISION_TOLERANCE_PX = 0.5;
 
+export interface LayoutGeometry {
+  /** Every label box the gate worked with, keyed by label text. */
+  boxes: Map<string, Box>;
+  viewBox: [number, number, number, number];
+}
+
+/** The geometry Gate 3 used, so the optional pixel pass compares like with like. */
+export function layoutGeometry(html: string): LayoutGeometry {
+  const manifest = readManifest(html);
+  const svg = extractSvgRoot(html);
+  const viewBox = manifest?.viewBox ?? svg?.viewBox ?? [0, 0, svg?.width ?? 800, svg?.height ?? 450];
+  const boxes = new Map<string, Box>();
+  const source: Box[] = manifest
+    ? manifest.blocks.map((block) => ({
+        x0: block.x,
+        y0: block.y,
+        x1: block.x + block.w,
+        y1: block.y + block.h,
+        label: block.text,
+      }))
+    : boxesFromTextNodes(html);
+  for (const box of source) {
+    if (!boxes.has(box.label)) boxes.set(box.label, box);
+  }
+  return { boxes, viewBox };
+}
+
 export function checkLayoutOverflow(html: string): GateResult {
   const started = performance.now();
   const issues: GateIssue[] = [];

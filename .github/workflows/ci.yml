@@ -71,6 +71,54 @@ jobs:
           # SVG export must no longer reference theme variables.
           ! grep -q 'var(--cc-' out/smoke.svg
 
+
+  pixel:
+    name: Chromium pixel pass · ubuntu
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.18'
+          cache: npm
+
+      - name: Install dev dependencies and Chromium
+        run: |
+          npm ci --ignore-scripts || npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Pixel-verify all 24 gallery charts
+        run: |
+          node scripts/build-gallery.ts
+          fail=0
+          for f in gallery/charts/*.html; do
+            if ! node src/cli.ts verify "$f" --browser-check > /tmp/pixel.log 2>&1; then
+              echo "::error file=$f::measured layout failed"
+              cat /tmp/pixel.log
+              fail=1
+            fi
+            if ! grep -q "pixel pass:" /tmp/pixel.log; then
+              echo "::error file=$f::pixel pass did not run"
+              fail=1
+            fi
+          done
+          exit $fail
+
+      - name: The pixel pass must catch a font-resolved overlap
+        run: |
+          node -e "
+          const fs = require('fs');
+          const html = fs.readFileSync('gallery/charts/annotated-line.html', 'utf8')
+            .replace('</svg>', '<text x=\"400\" y=\"200\" font-size=\"14\">Overlapping label one</text><text x=\"402\" y=\"203\" font-size=\"14\">Overlapping label two</text></svg>');
+          fs.writeFileSync('/tmp/overlap.html', html);
+          "
+          if node src/cli.ts verify /tmp/overlap.html --browser-check > /tmp/overlap.log 2>&1; then
+            echo "::error::the pixel pass missed a real overlap"
+            exit 1
+          fi
+          grep -q "PIXEL_LABEL_COLLISION" /tmp/overlap.log
+
   pages:
     name: Publish live gallery
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'

@@ -12,7 +12,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, resolve } from 'node:path';
-import { verifyChart, VERSION } from './verifier.ts';
+import { verifyChartAsync, VERSION } from './verifier.ts';
 import { renderChart } from './render/engine.ts';
 import { listCharts, chartFamilies } from './render/registry.ts';
 import { THEMES, auditTheme, getTheme } from './core/themes.ts';
@@ -32,7 +32,7 @@ function printHelp(): void {
 
 ${BOLD}USAGE${RESET}
   chartcraft render <data.csv|data.json> --chart <kind> [options]
-  chartcraft verify <chart.html> [--source <data.csv>] [--json]
+  chartcraft verify <chart.html> [--source <data.csv>] [--browser-check] [--json]
   chartcraft export <chart.html> [--svg|--png] [--out <path>] [--scale <n>]
   chartcraft onboard <url> [--out <theme.json>] [--name <label>]
   chartcraft themes [--json]
@@ -50,6 +50,13 @@ ${BOLD}RENDER OPTIONS${RESET}
   --annotate <cat=text>pin an editorial callout; repeatable
   --note <text>        methodology note under the chart
   --width / --height   canvas size in px
+  --browser-check      also measure label geometry in Chromium (needs playwright)
+
+${BOLD}VERIFY OPTIONS${RESET}
+  --source <file>      reference dataset for the fidelity gate
+  --browser-check      render in Chromium and verify the *measured* label boxes;
+                       any real overlap fails Gate 3 even if the estimate passed
+  --json               machine-readable report on stdout
 
 ${BOLD}EXAMPLES${RESET}
   chartcraft render data/pr.csv --chart annotated-line --theme economist \\
@@ -133,7 +140,7 @@ function printReport(report: VerificationReport): void {
   process.stdout.write(`\n${verdict} ${DIM}(${report.durationMs}ms, chartcraft v${report.chartcraft.version})${RESET}\n`);
 }
 
-function cmdVerify(argv: string[]): number {
+async function cmdVerify(argv: string[]): Promise<number> {
   const { positional, flags } = parseFlags(argv);
   const htmlPath = positional[0];
 
@@ -154,7 +161,28 @@ function cmdVerify(argv: string[]): number {
     process.stderr.write(`Warning: --source ${sourcePath} not found; data fidelity runs without a reference.\n`);
   }
 
-  const report = verifyChart({ file: htmlPath, html, source: sourcePath, sourceData });
+  const browserCheck = has(flags, 'browser-check');
+  if (browserCheck) {
+    process.stdout.write(`${DIM}running the Chromium pixel pass…${RESET}\n`);
+  }
+
+  const report = await verifyChartAsync({
+    file: htmlPath,
+    html,
+    source: sourcePath,
+    sourceData,
+    browserCheck,
+  });
+
+  if (browserCheck && !has(flags, 'json')) {
+    if (report.pixel?.available) {
+      process.stdout.write(
+        `${DIM}pixel pass: ${report.pixel.boxes} measured box(es), ${report.pixel.collisions} collision(s), widest label ${(report.pixel.worstWidthRatio * 100).toFixed(1)}% of the estimate (±${report.pixel.worstWidthErrorPx.toFixed(1)}px)${RESET}\n`,
+      );
+    } else {
+      process.stdout.write(`${YELLOW}pixel pass skipped:${RESET} ${report.pixel?.reason ?? 'unavailable'}\n`);
+    }
+  }
 
   if (has(flags, 'json')) {
     process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
@@ -165,7 +193,7 @@ function cmdVerify(argv: string[]): number {
   return report.passed ? 0 : 1;
 }
 
-function cmdRender(argv: string[]): number {
+async function cmdRender(argv: string[]): Promise<number> {
   const { positional, flags } = parseFlags(argv);
   const inputPath = positional[0];
 
@@ -214,7 +242,13 @@ function cmdRender(argv: string[]): number {
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, result.html, 'utf8');
 
-  const report = verifyChart({ file: outPath, html: result.html, source: inputPath, sourceData: text });
+  const report = await verifyChartAsync({
+    file: outPath,
+    html: result.html,
+    source: inputPath,
+    sourceData: text,
+    browserCheck: has(flags, 'browser-check'),
+  });
 
   if (has(flags, 'json')) {
     process.stdout.write(`${JSON.stringify({ out: outPath, chart: result.chart, theme: result.theme.id, verification: report }, null, 2)}\n`);
@@ -371,9 +405,9 @@ async function main(): Promise<number> {
 
   switch (command) {
     case 'verify':
-      return cmdVerify(argv.slice(1));
+      return await cmdVerify(argv.slice(1));
     case 'render':
-      return cmdRender(argv.slice(1));
+      return await cmdRender(argv.slice(1));
     case 'export':
       return cmdExport(argv.slice(1));
     case 'onboard':

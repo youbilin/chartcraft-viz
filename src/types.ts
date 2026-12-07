@@ -33,6 +33,18 @@ export interface VerificationReport {
     version: string;
     generatedAt: string;
   };
+  /**
+   * Present only when the optional Chromium pixel pass ran (or tried to).
+   * `available: false` means the run fell back to the text-metric estimate.
+   */
+  pixel?: {
+    available: boolean;
+    reason?: string;
+    boxes: number;
+    collisions: number;
+    worstWidthRatio: number;
+    worstWidthErrorPx: number;
+  };
 }
 
 export interface BrandTokens {

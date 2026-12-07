@@ -73,7 +73,7 @@ pass, and 10 hand-built defects are detected 100%. Met: all 12 gallery cases pas
 | Two-line install (`npx skills add`) | next | depends on registry naming |
 | English walkthrough video | next | script exists as the gallery's RUN IT section |
 | LaTeX / academic export preset | next | SVG already embeds cleanly; needs a paper-size theme |
-| Optional Playwright pixel pass (`--browser-check`) | next | interface reserved, not wired |
+| Optional Playwright pixel pass (`--browser-check`) | **done** | `src/gates/pixel-layout.ts`, CI `pixel` job |
 | Chinese chart references (`skills/references/zh/`) | next | the gates already handle CJK metrics |
 
 ## 3. Differentiation
@@ -91,8 +91,10 @@ pass, and 10 hand-built defects are detected 100%. Met: all 12 gallery cases pas
 
 1. **Text metrics without a browser.** A per-glyph advance table over-estimates by
    design (12% padding, CJK at 1.0em), so passing charts do not overlap when
-   rendered. The cost is occasional false positives on borderline labels; the
-   optional Playwright pass exists to settle those.
+   rendered. `--browser-check` settles the borderline cases by measuring real
+   `getBoundingClientRect()` geometry; across the 24 gallery charts the measured
+   width never exceeded the estimate, which confirms the margin is genuinely
+   conservative rather than lucky.
 2. **Models hand-writing SVG numbers.** Gate 1 scans every `<text>`/`<tspan>`
    literal against the derivable-number envelope. This is why the envelope must
    include shares, deltas, aggregates and span deltas — without them, correct

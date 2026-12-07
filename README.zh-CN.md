@@ -68,6 +68,14 @@ npm i -D playwright && npx playwright install chromium   # 保真度最好
 
 四道门禁都是 HTML（加可选源数据）的纯函数：不开浏览器、不联网、不随机。整组在一张常规图表上 **10ms 以内** 跑完，CI 里还额外断言了 **200ms 预算**。
 
+### 可选像素精检
+
+版式门禁的文字宽度来自一张**故意偏保守**的字宽表。`--browser-check` 补上真实值：在 Chromium 里渲染文档，用 `getBoundingClientRect()` 逐个测量标签。**实测**重叠时，即使估算通过也会让第三道门禁失败；报告同时给出标定值 `worstWidthRatio`，说明安全边距实际被用掉了多少。它只是精检，绝不是依赖——没有浏览器时照常运行，报告会说明本次用的是哪种模式。
+
+```bash
+chartcraft verify out/chart.html --source data/adoption.csv --browser-check
+```
+
 ### 保真门禁如何避免“假阳性自信”
 
 先把 `#chart-data` 与源文件逐单元格比对，再把每个 `<text>`/`<tspan>` 里的数字字面量，拿到“数据合法能产生的数值集合”里核对：原始值、合计、均值、极值、相邻差、增长率、累计值、行/列计数、以及最大余数法的占比分配。任何落在这个包络之外的数字（包括手打的百分比）都会以 `UNVERIFIED_RENDERED_NUMBER` 打回。
@@ -116,7 +124,7 @@ npm i -D playwright && npx playwright install chromium   # 保真度最好
 
 ```bash
 chartcraft render <data.csv|.json> --chart <kind> [--theme nyt] [--out file.html]
-chartcraft verify <chart.html> [--source data.csv] [--json]
+chartcraft verify <chart.html> [--source data.csv] [--browser-check] [--json]
 chartcraft export <chart.html> [--svg|--png] [--out path] [--scale 2]
 chartcraft onboard <url> [--out brand-theme.json]
 chartcraft themes [--json]
