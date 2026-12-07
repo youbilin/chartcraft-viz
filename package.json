@@ -1,19 +1,41 @@
 {
   "name": "chartcraft-viz",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Editorial data-viz Agent Skill + deterministic 4-gate chart verifier CLI",
   "license": "MIT",
   "type": "module",
   "bin": {
     "chartcraft": "./src/cli.ts"
   },
+  "keywords": [
+    "data-visualization",
+    "agent-skill",
+    "claude-code",
+    "codex",
+    "cursor",
+    "svg",
+    "wcag",
+    "accessibility",
+    "color-blind",
+    "chart",
+    "editorial-design"
+  ],
   "engines": {
     "node": ">=22.18.0"
   },
+  "files": [
+    "src",
+    "skills",
+    "docs",
+    "README.md"
+  ],
   "scripts": {
     "start": "node src/cli.ts --help",
-    "verify:sample": "node src/cli.ts verify tests/fixtures/sample-chart.html --source tests/fixtures/sample-data.csv",
-    "test": "node --test tests/verifier.test.ts"
+    "verify:sample": "node src/cli.ts verify tests/fixtures/sample-chart.html",
+    "gallery": "node scripts/build-gallery.ts",
+    "test": "node --test tests/*.test.ts",
+    "test:watch": "node --test --watch tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {},
   "devDependencies": {

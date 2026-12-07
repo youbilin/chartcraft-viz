@@ -98,10 +98,14 @@ export function niceDomain(
   }
 
   const span = max - min;
+  // Pad first, then re-apply the zero clamp: padding a positive domain must
+  // never push the axis below zero when includeZero already anchored it there.
   const padded: [number, number] = [min - span * padRatio, max + span * padRatio];
   if (includeZero) {
     padded[0] = Math.min(padded[0], 0);
     padded[1] = Math.max(padded[1], 0);
+    if (min >= 0) padded[0] = 0;
+    if (max <= 0) padded[1] = 0;
   }
 
   const step = niceStep((padded[1] - padded[0]) / Math.max(2, count - 1));
