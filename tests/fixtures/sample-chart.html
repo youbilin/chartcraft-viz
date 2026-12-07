@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Agent PR Adoption Surge</title>
+  <style>
+    :root {
+      --cc-paper: #F6F3EC;
+      --cc-ink: #1A1917;
+      --cc-muted: #5F5B53;
+      --cc-accent: #C41E22;
+    }
+    body {
+      background: var(--cc-paper);
+      color: var(--cc-ink);
+      font-family: Georgia, serif;
+      margin: 2rem auto;
+      max-width: 820px;
+    }
+    .chart-title {
+      font-size: 1.5rem;
+      margin-bottom: 0.25rem;
+    }
+    .chart-subtitle {
+      color: var(--cc-muted);
+      margin-top: 0;
+    }
+    .chart-source {
+      color: var(--cc-muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <h1 class="chart-title">Agent-assisted contributions more than tripled between 2023 and 2026</h1>
+  <p class="chart-subtitle">Share of sampled pull requests drafted by coding agents (%)</p>
+  <svg viewBox="0 0 800 450" role="img" aria-label="Trend line chart"></svg>
+  <p class="chart-source">Source: Sample Benchmark Dataset (2026)</p>
+
+  <script type="application/json" id="chart-data">
+    [
+      { "year": 2023, "value": 12.4 },
+      { "year": 2024, "value": 18.9 },
+      { "year": 2025, "value": 27.1 },
+      { "year": 2026, "value": 39.5 }
+    ]
+  </script>
+  <script>
+    (function renderFromEmbeddedJson() {
+      const el = document.getElementById('chart-data');
+      const rows = JSON.parse(el.textContent || '[]');
+      const svg = document.querySelector('svg');
+      if (!svg || rows.length === 0) return;
+      const pts = rows
+        .map((row, idx) => {
+          const x = 80 + idx * 200;
+          const y = 380 - row.value * 7;
+          return `${x},${y}`;
+        })
+        .join(' ');
+      svg.innerHTML = `<polyline fill="none" stroke="var(--cc-accent)" stroke-width="3" points="${pts}" />`;
+    })();
+  </script>
+</body>
+</html>
