@@ -1,0 +1,497 @@
+{
+  "generatedAt": "2026-12-07T11:04:23.914Z",
+  "total": 12,
+  "passed": 12,
+  "themes": [
+    {
+      "id": "economist",
+      "name": "The Economist",
+      "mode": "light"
+    },
+    {
+      "id": "financial-times",
+      "name": "Financial Times",
+      "mode": "light"
+    },
+    {
+      "id": "nyt",
+      "name": "The New York Times",
+      "mode": "light"
+    },
+    {
+      "id": "noir",
+      "name": "Minimal Noir",
+      "mode": "dark"
+    }
+  ],
+  "charts": [
+    {
+      "id": "annotated-line",
+      "chart": "annotated-line",
+      "chartName": "Annotated Line",
+      "family": "trend",
+      "intent": "Show a trajectory over time and call out the inflection points that matter.",
+      "theme": "economist",
+      "themeName": "The Economist",
+      "title": "Agent-written pull requests more than tripled since 2023",
+      "subtitle": "Share of sampled pull requests drafted with coding agents (%), 2021–2026",
+      "file": "charts/annotated-line.html",
+      "dataFile": "data/agent-adoption.csv",
+      "passed": true,
+      "passedCount": 4,
+      "totalGates": 4,
+      "durationMs": 18.97,
+      "gates": [
+        {
+          "gate": "data-fidelity",
+          "status": "pass",
+          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 14 rendered number(s)."
+        },
+        {
+          "gate": "color-contrast",
+          "status": "pass",
+          "summary": "WCAG AA contrast passed (ink 15.85:1) and 6 series stay ≥ ΔE 12 under CVD."
+        },
+        {
+          "gate": "layout-overflow",
+          "status": "pass",
+          "summary": "Geometry verified: 15 label box(es), 0 collision(s), nothing outside the 860×430 canvas."
+        },
+        {
+          "gate": "editorial-lint",
+          "status": "pass",
+          "summary": "All 23 editorial rules passed (title, provenance, palette discipline, zero slop)."
+        }
+      ]
+    },
+    {
+      "id": "ranked-bar",
+      "chart": "ranked-bar",
+      "chartName": "Ranked Bar",
+      "family": "comparison",
+      "intent": "Rank categories by magnitude when the order itself is the story.",
+      "theme": "financial-times",
+      "themeName": "Financial Times",
+      "title": "Adoption has climbed every single year since 2021",
+      "subtitle": "Share of sampled pull requests drafted with coding agents (%)",
+      "file": "charts/ranked-bar.html",
+      "dataFile": "data/agent-adoption.csv",
+      "passed": true,
+      "passedCount": 4,
+      "totalGates": 4,
+      "durationMs": 5.86,
+      "gates": [
+        {
+          "gate": "data-fidelity",
+          "status": "pass",
+          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 23 rendered number(s)."
+        },
+        {
+          "gate": "color-contrast",
+          "status": "pass",
+          "summary": "WCAG AA contrast passed (ink 13.46:1) and 6 series stay ≥ ΔE 12 under CVD."
+        },
+        {
+          "gate": "layout-overflow",
+          "status": "pass",
+          "summary": "Geometry verified: 17 label box(es), 0 collision(s), nothing outside the 860×392 canvas."
+        },
+        {
+          "gate": "editorial-lint",
+          "status": "pass",
+          "summary": "All 23 editorial rules passed (title, provenance, palette discipline, zero slop)."
+        }
+      ]
+    },
+    {
+      "id": "dumbbell",
+      "chart": "dumbbell",
+      "chartName": "Dumbbell",
+      "family": "comparison",
+      "intent": "Compare two states of the same categories without exaggerating small gaps.",
+      "theme": "economist",
+      "themeName": "The Economist",
+      "title": "Every region roughly doubled, so the ranking never changed",
+      "subtitle": "Agent-drafted share of pull requests (%), 2021 vs 2026",
+      "file": "charts/dumbbell.html",
+      "dataFile": "data/regional-adoption.csv",
+      "passed": true,
+      "passedCount": 4,
+      "totalGates": 4,
+      "durationMs": 2.11,
+      "gates": [
+        {
+          "gate": "data-fidelity",
+          "status": "pass",
+          "summary": "Verified 5 embedded record(s) against 15 source cell(s) and 12 rendered number(s)."
+        },
+        {
+          "gate": "color-contrast",
+          "status": "pass",
+          "summary": "WCAG AA contrast passed (ink 15.85:1) and 6 series stay ≥ ΔE 12 under CVD."
+        },
+        {
+          "gate": "layout-overflow",
+          "status": "pass",
+          "summary": "Geometry verified: 17 label box(es), 0 collision(s), nothing outside the 860×394 canvas."
+        },
+        {
+          "gate": "editorial-lint",
+          "status": "pass",
+          "summary": "All 23 editorial rules passed (title, provenance, palette discipline, zero slop)."
+        }
+      ]
+    },
+    {
+      "id": "slope",
+      "chart": "slope",
+      "chartName": "Slope",
+      "family": "comparison",
+      "intent": "Show which categories gained or lost between exactly two points in time.",
+      "theme": "nyt",
+      "themeName": "The New York Times",
+      "title": "Asia-Pacific gained the most, Latin America still trails",
+      "subtitle": "Agent-drafted share of pull requests (%), 2021 vs 2026",
+      "file": "charts/slope.html",
+      "dataFile": "data/regional-adoption.csv",
+      "passed": true,
+      "passedCount": 4,
+      "totalGates": 4,
+      "durationMs": 1.96,
+      "gates": [
+        {
+          "gate": "data-fidelity",
+          "status": "pass",
+          "summary": "Verified 5 embedded record(s) against 15 source cell(s) and 9 rendered number(s)."
+        },
+        {
+          "gate": "color-contrast",
+          "status": "pass",
+          "summary": "WCAG AA contrast passed (ink 18.73:1) and 6 series stay ≥ ΔE 12 under CVD."
+        },
+        {
+          "gate": "layout-overflow",
+          "status": "pass",
+          "summary": "Geometry verified: 21 label box(es), 0 collision(s), nothing outside the 860×360 canvas."
+        },
+        {
+          "gate": "editorial-lint",
+          "status": "pass",
+          "summary": "All 23 editorial rules passed (title, provenance, palette discipline, zero slop)."
+        }
+      ]
+    },
+    {
+      "id": "waterfall",
+      "chart": "waterfall",
+      "chartName": "Waterfall",
+      "family": "composition",
+      "intent": "Decompose how individual gains and losses bridge an opening to a closing total.",
+      "theme": "economist",
+      "themeName": "The Economist",
+      "title": "Net new MRR landed at 7,740 after churn and refunds",
+      "subtitle": "Monthly recurring revenue bridge, Q4 2026 (USD)",
+      "file": "charts/waterfall.html",
+      "dataFile": "data/mrr-bridge.csv",
+      "passed": true,
+      "passedCount": 4,
+      "totalGates": 4,
+      "durationMs": 1.75,
+      "gates": [
+        {
+          "gate": "data-fidelity",
+          "status": "pass",
+          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 12 rendered number(s)."
+        },
+        {
+          "gate": "color-contrast",
+          "status": "pass",
+          "summary": "WCAG AA contrast passed (ink 15.85:1) and 6 series stay ≥ ΔE 12 under CVD."
+        },
+        {
+          "gate": "layout-overflow",
+          "status": "pass",
+          "summary": "Geometry verified: 19 label box(es), 0 collision(s), nothing outside the 860×450 canvas."
+        },
+        {
+          "gate": "editorial-lint",
+          "status": "pass",
+          "summary": "All 23 editorial rules passed (title, provenance, palette discipline, zero slop)."
+        }
+      ]
+    },
+    {
+      "id": "diverging-bar",
+      "chart": "diverging-bar",
+      "chartName": "Diverging Bar",
+      "family": "deviation",
+      "intent": "Show positive and negative contributions around a meaningful zero.",
+      "theme": "financial-times",
+      "themeName": "Financial Times",
+      "title": "Small teams drove growth while enterprise accounts shrank",
+      "subtitle": "Net change in active accounts by segment, FY2026",
+      "file": "charts/diverging-bar.html",
+      "dataFile": "data/segment-net-change.csv",
+      "passed": true,
+      "passedCount": 4,
+      "totalGates": 4,
+      "durationMs": 1.08,
+      "gates": [
+        {
+          "gate": "data-fidelity",
+          "status": "pass",
+          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 10 rendered number(s)."
+        },
+        {
+          "gate": "color-contrast",
+          "status": "pass",
+          "summary": "WCAG AA contrast passed (ink 13.46:1) and 6 series stay ≥ ΔE 12 under CVD."
+        },
+        {
+          "gate": "layout-overflow",
+          "status": "pass",
+          "summary": "Geometry verified: 16 label box(es), 0 collision(s), nothing outside the 860×368 canvas."
+        },
+        {
+          "gate": "editorial-lint",
+          "status": "pass",
+          "summary": "All 23 editorial rules passed (title, provenance, palette discipline, zero slop)."
+        }
+      ]
+    },
+    {
+      "id": "beeswarm",
+      "chart": "beeswarm",
+      "chartName": "Beeswarm",
+      "family": "distribution",
+      "intent": "Show a full distribution per category without losing individual observations.",
+      "theme": "noir",
+      "themeName": "Minimal Noir",
+      "title": "Adoption accelerated sharply after the 2023 inflection",
+      "subtitle": "Annual agent-drafted share of pull requests (%)",
+      "file": "charts/beeswarm.html",
+      "dataFile": "data/agent-adoption.csv",
+      "passed": true,
+      "passedCount": 4,
+      "totalGates": 4,
+      "durationMs": 2.19,
+      "gates": [
+        {
+          "gate": "data-fidelity",
+          "status": "pass",
+          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 11 rendered number(s)."
+        },
+        {
+          "gate": "color-contrast",
+          "status": "pass",
+          "summary": "WCAG AA contrast passed (ink 16.22:1) and 6 series stay ≥ ΔE 12 under CVD."
+        },
+        {
+          "gate": "layout-overflow",
+          "status": "pass",
+          "summary": "Geometry verified: 11 label box(es), 0 collision(s), nothing outside the 860×460 canvas."
+        },
+        {
+          "gate": "editorial-lint",
+          "status": "pass",
+          "summary": "All 23 editorial rules passed (title, provenance, palette discipline, zero slop)."
+        }
+      ]
+    },
+    {
+      "id": "small-multiples",
+      "chart": "small-multiples",
+      "chartName": "Small Multiples",
+      "family": "trend",
+      "intent": "Compare the shape of many series side by side on one shared scale.",
+      "theme": "economist",
+      "themeName": "The Economist",
+      "title": "All three regions followed the same S-curve, weeks apart",
+      "subtitle": "Weekly agent-drafted pull request share (%)",
+      "file": "charts/small-multiples.html",
+      "dataFile": "data/weekly-series.csv",
+      "passed": true,
+      "passedCount": 4,
+      "totalGates": 4,
+      "durationMs": 2.57,
+      "gates": [
+        {
+          "gate": "data-fidelity",
+          "status": "pass",
+          "summary": "Verified 9 embedded record(s) against 36 source cell(s) and 8 rendered number(s)."
+        },
+        {
+          "gate": "color-contrast",
+          "status": "pass",
+          "summary": "WCAG AA contrast passed (ink 15.85:1) and 6 series stay ≥ ΔE 12 under CVD."
+        },
+        {
+          "gate": "layout-overflow",
+          "status": "pass",
+          "summary": "Geometry verified: 11 label box(es), 0 collision(s), nothing outside the 860×440 canvas."
+        },
+        {
+          "gate": "editorial-lint",
+          "status": "pass",
+          "summary": "All 23 editorial rules passed (title, provenance, palette discipline, zero slop)."
+        }
+      ]
+    },
+    {
+      "id": "bullet",
+      "chart": "bullet",
+      "chartName": "Bullet",
+      "family": "comparison",
+      "intent": "Track actual performance against a target on a compact horizontal track.",
+      "theme": "financial-times",
+      "themeName": "Financial Times",
+      "title": "Seats beat quota in Q3 and Q4 while capacity stayed flat",
+      "subtitle": "Licensed seats vs quota vs provisioned capacity",
+      "file": "charts/bullet.html",
+      "dataFile": "data/quota.csv",
+      "passed": true,
+      "passedCount": 4,
+      "totalGates": 4,
+      "durationMs": 1.63,
+      "gates": [
+        {
+          "gate": "data-fidelity",
+          "status": "pass",
+          "summary": "Verified 4 embedded record(s) against 16 source cell(s) and 16 rendered number(s)."
+        },
+        {
+          "gate": "color-contrast",
+          "status": "pass",
+          "summary": "WCAG AA contrast passed (ink 13.46:1) and 6 series stay ≥ ΔE 12 under CVD."
+        },
+        {
+          "gate": "layout-overflow",
+          "status": "pass",
+          "summary": "Geometry verified: 8 label box(es), 0 collision(s), nothing outside the 860×280 canvas."
+        },
+        {
+          "gate": "editorial-lint",
+          "status": "pass",
+          "summary": "All 23 editorial rules passed (title, provenance, palette discipline, zero slop)."
+        }
+      ]
+    },
+    {
+      "id": "heatmap",
+      "chart": "heatmap",
+      "chartName": "Heatmap Matrix",
+      "family": "distribution",
+      "intent": "Reveal intensity patterns across two categorical dimensions at once.",
+      "theme": "economist",
+      "themeName": "The Economist",
+      "title": "Cohort D holds retention best all the way to renewal",
+      "subtitle": "Retained share of each cohort at key milestones (%)",
+      "file": "charts/heatmap.html",
+      "dataFile": "data/cohort-retention.csv",
+      "passed": true,
+      "passedCount": 4,
+      "totalGates": 4,
+      "durationMs": 3.62,
+      "gates": [
+        {
+          "gate": "data-fidelity",
+          "status": "pass",
+          "summary": "Verified 5 embedded record(s) against 30 source cell(s) and 28 rendered number(s)."
+        },
+        {
+          "gate": "color-contrast",
+          "status": "pass",
+          "summary": "WCAG AA contrast passed (ink 15.85:1) and 6 series stay ≥ ΔE 12 under CVD."
+        },
+        {
+          "gate": "layout-overflow",
+          "status": "pass",
+          "summary": "Geometry verified: 35 label box(es), 0 collision(s), nothing outside the 860×320 canvas."
+        },
+        {
+          "gate": "editorial-lint",
+          "status": "pass",
+          "summary": "All 23 editorial rules passed (title, provenance, palette discipline, zero slop)."
+        }
+      ]
+    },
+    {
+      "id": "kpi-card",
+      "chart": "kpi-card",
+      "chartName": "KPI Cards",
+      "family": "comparison",
+      "intent": "Lead a report with headline numbers, each carrying its own trend sparkline.",
+      "theme": "economist",
+      "themeName": "The Economist",
+      "title": "Every region closed the quarter above 30% agent-drafted",
+      "subtitle": "Share of agent-drafted pull requests, W1–W9 2026 (%)",
+      "file": "charts/kpi-card.html",
+      "dataFile": "data/weekly-series.csv",
+      "passed": true,
+      "passedCount": 4,
+      "totalGates": 4,
+      "durationMs": 2.86,
+      "gates": [
+        {
+          "gate": "data-fidelity",
+          "status": "pass",
+          "summary": "Verified 9 embedded record(s) against 36 source cell(s) and 9 rendered number(s)."
+        },
+        {
+          "gate": "color-contrast",
+          "status": "pass",
+          "summary": "WCAG AA contrast passed (ink 15.85:1) and 6 series stay ≥ ΔE 12 under CVD."
+        },
+        {
+          "gate": "layout-overflow",
+          "status": "pass",
+          "summary": "Geometry verified: 9 label box(es), 0 collision(s), nothing outside the 860×242 canvas."
+        },
+        {
+          "gate": "editorial-lint",
+          "status": "pass",
+          "summary": "All 23 editorial rules passed (title, provenance, palette discipline, zero slop)."
+        }
+      ]
+    },
+    {
+      "id": "data-table",
+      "chart": "data-table",
+      "chartName": "Publication Table",
+      "family": "comparison",
+      "intent": "Deliver exact values with editorial formatting when precision beats shape.",
+      "theme": "nyt",
+      "themeName": "The New York Times",
+      "title": "Agent-assisted work now dominates the sampled workflow mix",
+      "subtitle": "Share of sampled pull requests by workflow (%)",
+      "file": "charts/data-table.html",
+      "dataFile": "data/workflow-mix.csv",
+      "passed": true,
+      "passedCount": 4,
+      "totalGates": 4,
+      "durationMs": 1.25,
+      "gates": [
+        {
+          "gate": "data-fidelity",
+          "status": "pass",
+          "summary": "Verified 4 embedded record(s) against 8 source cell(s) and 4 rendered number(s)."
+        },
+        {
+          "gate": "color-contrast",
+          "status": "pass",
+          "summary": "WCAG AA contrast passed (ink 18.73:1) and 6 series stay ≥ ΔE 12 under CVD."
+        },
+        {
+          "gate": "layout-overflow",
+          "status": "pass",
+          "summary": "Geometry verified: 10 label box(es), 0 collision(s), nothing outside the 860×246 canvas."
+        },
+        {
+          "gate": "editorial-lint",
+          "status": "pass",
+          "summary": "All 23 editorial rules passed (title, provenance, palette discipline, zero slop)."
+        }
+      ]
+    }
+  ]
+}

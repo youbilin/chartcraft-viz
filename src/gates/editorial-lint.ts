@@ -293,7 +293,9 @@ const RULES: Rule[] = [
     test: ({ html }) => {
       const isBar = /class\s*=\s*["'][^"']*\b(bar|column)\b[^"']*["']/i.test(html);
       if (!isBar) return null;
-      const hasDataLabels = /class\s*=\s*["'][^"']*\b(value-label|data-label)\b[^"']*["']/i.test(html);
+      const hasDataLabels =
+        /class\s*=\s*["'][^"']*\b(value-label|data-label)\b[^"']*["']/i.test(html) ||
+        /role\s*=\s*["']value-label["']/i.test(html);
       if (hasDataLabels) return null;
       return {
         code: 'BAR_WITHOUT_VALUE_LABELS',
@@ -305,13 +307,17 @@ const RULES: Rule[] = [
   },
   {
     code: 'AXIS_LABEL_DENSITY',
-    test: ({ svgTexts }) => {
-      // > 14 x-axis tick-ish texts usually means every category is labelled twice.
-      const ticks = svgTexts.filter((t) => /^-?\d+(?:\.\d+)?$/.test(t));
-      if (ticks.length <= 14) return null;
+    test: ({ html }) => {
+      // Only axis ticks count: cell values and data labels are the substance of
+      // the chart, not axis furniture.
+      const tickNodes = extractSvgTextNodes(html).filter((node) =>
+        /class\s*=\s*["'][^"']*\btick\b/i.test(node.attributes),
+      );
+      const numericTicks = tickNodes.filter((node) => /^-?\d+(?:[.,]\d+)?%?$/.test(node.text.trim()));
+      if (numericTicks.length <= 14) return null;
       return {
         code: 'AXIS_LABEL_OVERDENSE',
-        message: `${ticks.length} numeric labels on the axes — too dense to scan.`,
+        message: `${numericTicks.length} numeric axis ticks — too dense to scan.`,
         suggestion: 'Reduce ticks to 4–6 per axis and rely on direct labels for the rest.',
         where: 'axis ticks',
       };

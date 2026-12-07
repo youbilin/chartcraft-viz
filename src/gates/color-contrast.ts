@@ -9,6 +9,7 @@
  */
 
 import {
+  CVD_MIN_DELTA_E,
   CVD_TYPES,
   contrastRatio,
   deltaE2000,
@@ -23,7 +24,7 @@ import {
 import { extractCssTokenMap } from '../core/html.ts';
 import type { GateIssue, GateResult } from '../types.ts';
 
-export const MIN_SERIES_DELTA_E = 12;
+export const MIN_SERIES_DELTA_E = CVD_MIN_DELTA_E.deuteranopia;
 export const MIN_GRAPHIC_CONTRAST = 3;
 
 const TEXT_HEX_RE = /\b(?:fill|stroke|color|background(?:-color)?)\s*[:=]\s*["']?\s*(#[0-9a-fA-F]{3,8})\b/g;
@@ -139,11 +140,12 @@ export function checkColorContrast(html: string): GateResult {
 
   issues.push(...findNearDuplicates(seriesEntries));
 
-  let worstCvd: { delta: number; a: string; b: string; type: CvdType } = {
+  let worstCvd: { delta: number; a: string; b: string; type: CvdType; ratio: number } = {
     delta: Number.POSITIVE_INFINITY,
     a: '',
     b: '',
     type: 'deuteranopia',
+    ratio: 1,
   };
 
   for (let i = 0; i < seriesEntries.length; i += 1) {
@@ -152,17 +154,20 @@ export function checkColorContrast(html: string): GateResult {
         const da = simulateCvd(seriesEntries[i].color, cvd);
         const db = simulateCvd(seriesEntries[j].color, cvd);
         const delta = deltaE2000(da, db);
-        if (delta < worstCvd.delta) {
-          worstCvd = { delta, a: seriesEntries[i].name, b: seriesEntries[j].name, type: cvd };
+        const floor = CVD_MIN_DELTA_E[cvd];
+        // Rank by how badly the pair misses *its own* floor, not raw distance.
+        const ratio = delta / floor;
+        if (ratio < worstCvd.ratio) {
+          worstCvd = { delta, a: seriesEntries[i].name, b: seriesEntries[j].name, type: cvd, ratio };
         }
       }
     }
   }
 
-  if (seriesEntries.length >= 2 && worstCvd.delta < MIN_SERIES_DELTA_E) {
+  if (seriesEntries.length >= 2 && worstCvd.ratio < 1) {
     issues.push({
       code: 'CVD_SERIES_COLLISION',
-      message: `${worstCvd.a} and ${worstCvd.b} collapse to ΔE ${worstCvd.delta.toFixed(1)} under ${worstCvd.type} (minimum ${MIN_SERIES_DELTA_E}).`,
+      message: `${worstCvd.a} and ${worstCvd.b} collapse to ΔE ${worstCvd.delta.toFixed(1)} under ${worstCvd.type} (minimum ${CVD_MIN_DELTA_E[worstCvd.type]}).`,
       suggestion:
         'Swap to the theme palette order, or add direct labels / different dash patterns instead of relying on colour.',
       where: worstCvd.a,

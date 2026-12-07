@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Seats beat quota in Q3 and Q4 while capacity stayed flat</title>
+<meta name="description" content="Licensed seats vs quota vs provisioned capacity" />
+<meta name="generator" content="chartcraft-viz" />
+<meta name="color-scheme" content="light" />
+<meta name="chartcraft-slug" content="seats-beat-quota-in-q3-and-q4-while-capacity-stayed-flat" />
+<style>
+  :root {
+    --cc-paper: #FFF1E5;
+    --cc-ink: #0F2A38;
+    --cc-muted: #5C6B70;
+    --cc-accent: #0D7680;
+    --cc-grid: #E2D3C4;
+    --cc-surface: #FFFDFA;
+    --cc-positive: #0D7680;
+    --cc-negative: #990F3D;
+    --cc-series-1: #0D7680;
+    --cc-series-2: #990F3D;
+    --cc-series-3: #B06A10;
+    --cc-series-4: #3F4396;
+    --cc-series-5: #171727;
+    --cc-series-6: #629682;
+  }
+  :root {
+    --cc-display-font: "Helvetica Neue", Helvetica, Inter, Arial, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    --cc-body-font: "Helvetica Neue", Helvetica, Inter, Arial, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    --cc-mono-font: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    padding: 44px 24px 56px;
+    background: var(--cc-paper);
+    color: var(--cc-ink);
+    font-family: var(--cc-body-font);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .cc-shell {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .chart-kicker {
+    font-family: var(--cc-mono-font);
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cc-accent);
+    margin: 0 0 12px;
+  }
+
+  .chart-title,
+  h1.chart-title {
+    font-family: var(--cc-display-font);
+    font-size: clamp(1.55rem, 3.1vw, 2.15rem);
+    line-height: 1.16;
+    font-weight: 600;
+    letter-spacing: -0.014em;
+    margin: 0 0 10px;
+    max-width: 30ch;
+    text-wrap: balance;
+  }
+
+  .chart-subtitle {
+    font-size: 0.94rem;
+    color: var(--cc-muted);
+    margin: 0 0 26px;
+    max-width: 62ch;
+  }
+
+  .cc-stage {
+    position: relative;
+    border-top: 2px solid var(--cc-ink);
+    padding-top: 16px;
+  }
+
+  .cc-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .cc-chart text {
+    font-family: var(--cc-mono-font);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cc-chart .series-label {
+    font-family: var(--cc-display-font);
+  }
+
+  .cc-chart [data-tip] {
+    cursor: crosshair;
+    outline: none;
+  }
+
+  .cc-chart [data-tip]:hover,
+  .cc-chart [data-tip]:focus-visible {
+    opacity: 0.78;
+  }
+
+  .cc-chart [data-tip]:focus-visible {
+    stroke: var(--cc-ink);
+    stroke-width: 1.5;
+  }
+
+  .cc-tooltip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    background: var(--cc-ink);
+    color: var(--cc-paper);
+    font-family: var(--cc-mono-font);
+    font-size: 11.5px;
+    line-height: 1.5;
+    padding: 7px 10px;
+    border-radius: 3px;
+    white-space: pre-line;
+    max-width: 280px;
+    z-index: 20;
+  }
+
+  .cc-actions {
+    display: flex;
+    gap: 8px;
+    margin: 4px 0 0;
+    justify-content: flex-end;
+  }
+
+  .cc-actions button {
+    font-family: var(--cc-mono-font);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cc-ink);
+    background: transparent;
+    border: 1px solid var(--cc-grid);
+    border-radius: 2px;
+    padding: 6px 11px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .cc-actions button:hover,
+  .cc-actions button:focus-visible {
+    border-color: var(--cc-ink);
+    background: var(--cc-surface);
+    outline: none;
+  }
+
+  .cc-note {
+    font-size: 0.84rem;
+    color: var(--cc-muted);
+    margin: 18px 0 0;
+    max-width: 66ch;
+  }
+
+  .chart-source {
+    font-size: 0.76rem;
+    color: var(--cc-muted);
+    margin: 22px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--cc-grid);
+    font-family: var(--cc-mono-font);
+  }
+
+  .cc-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: baseline;
+  }
+
+  .cc-verified {
+    font-family: var(--cc-mono-font);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cc-muted);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 26px 16px 36px; }
+    .chart-title { font-size: 1.34rem; }
+    .cc-verified { display: none; }
+  }
+
+  @media print {
+    body { padding: 0; }
+    .cc-actions { display: none; }
+    .cc-stage { break-inside: avoid; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+</style>
+</head>
+<body>
+<main class="cc-shell">
+  <p class="chart-kicker">Financial Times</p>
+  <h1 class="chart-title">Seats beat quota in Q3 and Q4 while capacity stayed flat</h1>
+  <p class="chart-subtitle">Licensed seats vs quota vs provisioned capacity</p>
+
+  <figure class="cc-stage" style="margin:0">
+    <svg class="cc-chart" viewBox="0 0 860 280" role="img" aria-label="Seats beat quota in Q3 and Q4 while capacity stayed flat. Licensed seats vs quota vs provisioned capacity" xmlns="http://www.w3.org/2000/svg">
+<rect x="320.67" y="31.4" width="323.52" height="28" fill="var(--cc-surface)" rx="1"/><rect x="320.67" y="37.56" width="188.72" height="15.68" fill="var(--cc-negative)" rx="1" class="bar"/><line x1="545.33" y1="28.4" x2="545.33" y2="62.4" stroke="var(--cc-ink)" stroke-width="2" stroke-linecap="round"/><rect class="hit" x="320.67" y="31.40" width="323.52" height="28.00" fill="transparent" data-tip="Q1 2026
+seats: 420
+quota: 500
+capacity: 720"/><text x="82" y="49.72" font-size="12" font-family="&quot;Helvetica Neue&quot;, Helvetica, Inter, Arial, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, sans-serif" fill="var(--cc-ink)" text-anchor="end">Q1 2026</text><text x="429.52" y="49.36" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" class="value-label">420 / 500</text><rect x="320.67" y="88.47" width="323.52" height="28" fill="var(--cc-surface)" rx="1"/><rect x="320.67" y="94.63" width="217.93" height="15.68" fill="var(--cc-negative)" rx="1" class="bar"/><line x1="554.32" y1="85.47" x2="554.32" y2="119.47" stroke="var(--cc-ink)" stroke-width="2" stroke-linecap="round"/><rect class="hit" x="320.67" y="88.47" width="323.52" height="28.00" fill="transparent" data-tip="Q2 2026
+seats: 485
+quota: 520
+capacity: 720"/><text x="82" y="106.79" font-size="12" font-family="&quot;Helvetica Neue&quot;, Helvetica, Inter, Arial, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, sans-serif" fill="var(--cc-ink)" text-anchor="end">Q2 2026</text><text x="429.52" y="106.43" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" class="value-label">485 / 520</text><rect x="320.67" y="145.53" width="341.49" height="28" fill="var(--cc-surface)" rx="1"/><rect x="320.67" y="151.69" width="230.06" height="15.68" fill="var(--cc-negative)" rx="1" class="bar"/><line x1="563.31" y1="142.53" x2="563.31" y2="176.53" stroke="var(--cc-ink)" stroke-width="2" stroke-linecap="round"/><rect class="hit" x="320.67" y="145.53" width="341.49" height="28.00" fill="transparent" data-tip="Q3 2026
+seats: 512
+quota: 540
+capacity: 760"/><text x="82" y="163.85" font-size="12" font-family="&quot;Helvetica Neue&quot;, Helvetica, Inter, Arial, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, sans-serif" fill="var(--cc-ink)" text-anchor="end">Q3 2026</text><text x="447.49" y="163.49" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" class="value-label">512 / 540</text><rect x="320.67" y="202.6" width="341.49" height="28" fill="var(--cc-surface)" rx="1"/><rect x="320.67" y="208.76" width="246.23" height="15.68" fill="var(--cc-negative)" rx="1" class="bar"/><line x1="572.29" y1="199.6" x2="572.29" y2="233.6" stroke="var(--cc-ink)" stroke-width="2" stroke-linecap="round"/><rect class="hit" x="320.67" y="202.60" width="341.49" height="28.00" fill="transparent" data-tip="Q4 2026
+seats: 548
+quota: 560
+capacity: 760"/><text x="82" y="220.92" font-size="12" font-family="&quot;Helvetica Neue&quot;, Helvetica, Inter, Arial, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, sans-serif" fill="var(--cc-ink)" text-anchor="end">Q4 2026</text><text x="447.49" y="220.56" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" class="value-label">548 / 560</text>
+    </svg>
+    <div class="cc-tooltip" aria-hidden="true"></div>
+  </figure>
+
+  <div class="cc-actions">
+    <button type="button" data-cc-action="svg" aria-label="Download chart as SVG">SVG</button>
+    <button type="button" data-cc-action="png" aria-label="Download chart as PNG">PNG</button>
+    <button type="button" data-cc-action="csv" aria-label="Download the embedded dataset as CSV">CSV</button>
+  </div>
+
+  <div class="cc-footer">
+    <p class="chart-source">Source: ChartCraft Sample Benchmark (2026)</p>
+    <span class="cc-verified">chartcraft · 4/4 gates</span>
+  </div>
+</main>
+
+<script type="application/json" id="chart-data">
+[
+  {
+    "quarter": "Q1 2026",
+    "seats": 420,
+    "quota": 500,
+    "capacity": 720
+  },
+  {
+    "quarter": "Q2 2026",
+    "seats": 485,
+    "quota": 520,
+    "capacity": 720
+  },
+  {
+    "quarter": "Q3 2026",
+    "seats": 512,
+    "quota": 540,
+    "capacity": 760
+  },
+  {
+    "quarter": "Q4 2026",
+    "seats": 548,
+    "quota": 560,
+    "capacity": 760
+  }
+]
+</script>
+
+<script type="application/json" id="chart-layout">
+{
+  "viewBox": [
+    0,
+    0,
+    860,
+    280
+  ],
+  "blocks": [
+    {
+      "role": "category-label",
+      "text": "Q1 2026",
+      "x": 27.84,
+      "y": 38.2,
+      "w": 54.16,
+      "h": 14.4,
+      "fontSize": 12,
+      "anchor": "end"
+    },
+    {
+      "role": "value-label",
+      "text": "420 / 500",
+      "x": 429.52,
+      "y": 38.8,
+      "w": 54.21,
+      "h": 13.2,
+      "fontSize": 11,
+      "anchor": "start"
+    },
+    {
+      "role": "category-label",
+      "text": "Q2 2026",
+      "x": 27.84,
+      "y": 95.27,
+      "w": 54.16,
+      "h": 14.4,
+      "fontSize": 12,
+      "anchor": "end"
+    },
+    {
+      "role": "value-label",
+      "text": "485 / 520",
+      "x": 429.52,
+      "y": 95.87,
+      "w": 54.21,
+      "h": 13.2,
+      "fontSize": 11,
+      "anchor": "start"
+    },
+    {
+      "role": "category-label",
+      "text": "Q3 2026",
+      "x": 27.84,
+      "y": 152.33,
+      "w": 54.16,
+      "h": 14.4,
+      "fontSize": 12,
+      "anchor": "end"
+    },
+    {
+      "role": "value-label",
+      "text": "512 / 540",
+      "x": 447.49,
+      "y": 152.93,
+      "w": 54.21,
+      "h": 13.2,
+      "fontSize": 11,
+      "anchor": "start"
+    },
+    {
+      "role": "category-label",
+      "text": "Q4 2026",
+      "x": 27.84,
+      "y": 209.4,
+      "w": 54.16,
+      "h": 14.4,
+      "fontSize": 12,
+      "anchor": "end"
+    },
+    {
+      "role": "value-label",
+      "text": "548 / 560",
+      "x": 447.49,
+      "y": 210,
+      "w": 54.21,
+      "h": 13.2,
+      "fontSize": 11,
+      "anchor": "start"
+    }
+  ],
+  "rects": [
+    {
+      "role": "bullet-track",
+      "x": 320.67,
+      "y": 31.4,
+      "w": 323.52,
+      "h": 28,
+      "baseline": 320.67
+    },
+    {
+      "role": "bullet-bar actual",
+      "x": 320.67,
+      "y": 37.56,
+      "w": 188.72,
+      "h": 15.68,
+      "baseline": 320.67
+    },
+    {
+      "role": "target-marker",
+      "x": 545.33,
+      "y": 28.4,
+      "w": 1,
+      "h": 34
+    },
+    {
+      "role": "bullet-track",
+      "x": 320.67,
+      "y": 88.47,
+      "w": 323.52,
+      "h": 28,
+      "baseline": 320.67
+    },
+    {
+      "role": "bullet-bar actual",
+      "x": 320.67,
+      "y": 94.63,
+      "w": 217.93,
+      "h": 15.68,
+      "baseline": 320.67
+    },
+    {
+      "role": "target-marker",
+      "x": 554.32,
+      "y": 85.47,
+      "w": 1,
+      "h": 34
+    },
+    {
+      "role": "bullet-track",
+      "x": 320.67,
+      "y": 145.53,
+      "w": 341.49,
+      "h": 28,
+      "baseline": 320.67
+    },
+    {
+      "role": "bullet-bar actual",
+      "x": 320.67,
+      "y": 151.69,
+      "w": 230.06,
+      "h": 15.68,
+      "baseline": 320.67
+    },
+    {
+      "role": "target-marker",
+      "x": 563.31,
+      "y": 142.53,
+      "w": 1,
+      "h": 34
+    },
+    {
+      "role": "bullet-track",
+      "x": 320.67,
+      "y": 202.6,
+      "w": 341.49,
+      "h": 28,
+      "baseline": 320.67
+    },
+    {
+      "role": "bullet-bar actual",
+      "x": 320.67,
+      "y": 208.76,
+      "w": 246.23,
+      "h": 15.68,
+      "baseline": 320.67
+    },
+    {
+      "role": "target-marker",
+      "x": 572.29,
+      "y": 199.6,
+      "w": 1,
+      "h": 34
+    }
+  ],
+  "valueTicks": [],
+  "markCount": 8,
+  "seriesCount": 3,
+  "chartType": "bullet",
+  "zeroBaseline": true,
+  "dualAxis": false
+}
+</script>
+
+<script>
+
+(function () {
+  'use strict';
+
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function tokenValue(name) {
+    try {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function chartRows() {
+    var node = document.getElementById('chart-data');
+    if (!node) return [];
+    try {
+      var parsed = JSON.parse(node.textContent || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function baseName() {
+    var raw = (document.title || 'chartcraft-chart').trim();
+    return raw.replace(/[\\/:*?"<>|\s]+/g, '-').slice(0, 80) || 'chartcraft-chart';
+  }
+
+  function download(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+      a.remove();
+    }, 400);
+  }
+
+  /* ---------- tooltip ---------- */
+  function initTooltip() {
+    var stage = document.querySelector('.cc-stage');
+    var tip = document.querySelector('.cc-tooltip');
+    if (!stage || !tip) return;
+
+    var marks = stage.querySelectorAll('[data-tip]');
+    if (!marks.length) return;
+
+    var hideTimer = null;
+
+    function place(target) {
+      var rect = target.getBoundingClientRect();
+      var stageRect = stage.getBoundingClientRect();
+      var x = rect.left - stageRect.left + rect.width / 2;
+      var y = rect.top - stageRect.top;
+      tip.textContent = target.getAttribute('data-tip');
+      tip.classList.add('is-visible');
+      var width = tip.offsetWidth;
+      var left = Math.min(Math.max(8, x - width / 2), Math.max(8, stageRect.width - width - 8));
+      var top = Math.max(8, y - tip.offsetHeight - 10);
+      tip.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px)';
+      tip.style.opacity = '1';
+    }
+
+    function hide() {
+      tip.style.opacity = '0';
+      tip.classList.remove('is-visible');
+    }
+
+    Array.prototype.forEach.call(marks, function (mark) {
+      mark.addEventListener('mouseenter', function () {
+        if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+        place(mark);
+      });
+      mark.addEventListener('mouseleave', function () {
+        hideTimer = setTimeout(hide, 40);
+      });
+      mark.addEventListener('focus', function () { place(mark); });
+      mark.addEventListener('blur', hide);
+      if (!mark.hasAttribute('tabindex')) mark.setAttribute('tabindex', '0');
+      if (!mark.hasAttribute('aria-label')) {
+        mark.setAttribute('aria-label', mark.getAttribute('data-tip') || 'data point');
+      }
+    });
+
+    stage.addEventListener('mouseleave', hide);
+  }
+
+  /* ---------- svg export ---------- */
+  function resolveVars(clone) {
+    var cache = {};
+    var nodes = [clone].concat(Array.prototype.slice.call(clone.querySelectorAll('*')));
+    nodes.forEach(function (node) {
+      if (!node.getAttribute) return;
+      ['fill', 'stroke', 'stop-color', 'flood-color'].forEach(function (attr) {
+        var raw = node.getAttribute(attr);
+        if (!raw || raw.indexOf('var(') === -1) return;
+        node.setAttribute(attr, raw.replace(/var\(\s*(--[a-z0-9-]+)\s*(?:,\s*([^)]*))?\)/gi, function (_, name, fallback) {
+          if (!(name in cache)) cache[name] = tokenValue(name) || fallback || '';
+          return cache[name];
+        }));
+      });
+      var style = node.getAttribute('style');
+      if (style && style.indexOf('var(') !== -1) {
+        node.setAttribute('style', style.replace(/var\(\s*(--[a-z0-9-]+)\s*(?:,\s*([^)]*))?\)/gi, function (_, name, fallback) {
+          if (!(name in cache)) cache[name] = tokenValue(name) || fallback || '';
+          return cache[name];
+        }));
+      }
+    });
+  }
+
+  function serialiseSvg() {
+    var svg = document.querySelector('.cc-chart');
+    if (!svg) return null;
+    var clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', SVG_NS);
+    clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+
+    // Hit areas are transparent interaction surfaces; strip them from the artifact.
+    Array.prototype.forEach.call(clone.querySelectorAll('.hit'), function (node) {
+      node.remove();
+    });
+    resolveVars(clone);
+
+    var viewBox = (svg.getAttribute('viewBox') || '0 0 860 420').split(/\s+/).map(Number);
+    var paper = tokenValue('--cc-paper') || '#FFFFFF';
+    var bg = document.createElementNS(SVG_NS, 'rect');
+    bg.setAttribute('x', String(viewBox[0]));
+    bg.setAttribute('y', String(viewBox[1]));
+    bg.setAttribute('width', String(viewBox[2]));
+    bg.setAttribute('height', String(viewBox[3]));
+    bg.setAttribute('fill', paper);
+    clone.insertBefore(bg, clone.firstChild);
+
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+  }
+
+  function exportSvg() {
+    var source = serialiseSvg();
+    if (!source) return;
+    download(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }), baseName() + '.svg');
+  }
+
+  function exportPng(scale) {
+    var source = serialiseSvg();
+    var svg = document.querySelector('.cc-chart');
+    if (!source || !svg) return;
+
+    var viewBox = (svg.getAttribute('viewBox') || '0 0 860 420').split(/\s+/).map(Number);
+    var width = Math.round(viewBox[2] * scale);
+    var height = Math.round(viewBox[3] * scale);
+    if (width * height > 40e6) return;
+
+    var blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var image = new Image();
+
+    image.onload = function () {
+      var canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = tokenValue('--cc-paper') || '#FFFFFF';
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(image, 0, 0, width, height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function (png) {
+        if (png) download(png, baseName() + '@' + scale + 'x.png');
+      }, 'image/png');
+    };
+    image.onerror = function () { URL.revokeObjectURL(url); };
+    image.src = url;
+  }
+
+  /* ---------- csv re-export straight from #chart-data ---------- */
+  function csvCell(value) {
+    if (value === null || value === undefined) return '';
+    var text = String(value);
+    return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+
+  function exportCsv() {
+    var rows = chartRows();
+    if (!rows.length) return;
+    var columns = [];
+    rows.forEach(function (row) {
+      Object.keys(row).forEach(function (key) {
+        if (columns.indexOf(key) === -1) columns.push(key);
+      });
+    });
+    var lines = [columns.map(csvCell).join(',')];
+    rows.forEach(function (row) {
+      lines.push(columns.map(function (column) { return csvCell(row[column]); }).join(','));
+    });
+    download(new Blob([lines.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' }), baseName() + '.csv');
+  }
+
+  function initActions() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cc-action]'), function (button) {
+      button.addEventListener('click', function () {
+        var action = button.getAttribute('data-cc-action');
+        if (action === 'svg') exportSvg();
+        else if (action === 'png') exportPng(2);
+        else if (action === 'csv') exportCsv();
+      });
+    });
+  }
+
+  function ready(fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+    else fn();
+  }
+
+  ready(function () {
+    // Provenance marker: the runtime really consumes the embedded dataset.
+    window.CHART_DATA = chartRows();
+    window.CHARTCRAFT = { rows: window.CHART_DATA, exportSvg: exportSvg, exportPng: exportPng, exportCsv: exportCsv };
+    initTooltip();
+    initActions();
+  });
+})();
+
+</script>
+</body>
+</html>

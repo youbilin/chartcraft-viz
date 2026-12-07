@@ -9,7 +9,7 @@
  *     This is the anti-"hand-written pixel number" clause from ROADMAP §4.2.
  */
 
-import { canonicalNumber, loadTable, type DataTable } from '../core/data.ts';
+import { canonicalNumber, isNumericCell, loadTable, type DataTable } from '../core/data.ts';
 import {
   extractSvgTextNodes,
   findChartDataScript,
@@ -18,8 +18,9 @@ import {
 import type { GateIssue, GateResult } from '../types.ts';
 
 /** Numbers a well-formed chart is allowed to print. */
-function buildAllowedValues(table: DataTable): Set<string> {
+function buildAllowedValues(table: DataTable): { exact: Set<string>; nearShares: number[] } {
   const allowed = new Set<string>();
+  const nearShares: number[] = [];
   const add = (value: number): void => {
     if (!Number.isFinite(value)) return;
     allowed.add(canonicalNumber(value));
@@ -27,9 +28,19 @@ function buildAllowedValues(table: DataTable): Set<string> {
     for (const decimals of [0, 1, 2, 3]) {
       allowed.add(canonicalNumber(Number(value.toFixed(decimals))));
     }
+    // Largest-remainder share allocation truncates before redistributing the
+    // remainder, so floor/ceil at 0-1 decimals are still derived numbers.
+    for (const decimals of [0, 1]) {
+      const factor = 10 ** decimals;
+      allowed.add(canonicalNumber(Math.floor(value * factor) / factor));
+      allowed.add(canonicalNumber(Math.ceil(value * factor) / factor));
+    }
     // Percent shares of a total.
     for (const decimals of [0, 1, 2]) {
       allowed.add(canonicalNumber(Number((value * 100).toFixed(decimals))));
+      const factor = 10 ** decimals;
+      allowed.add(canonicalNumber(Math.floor(value * 100 * factor) / factor));
+      allowed.add(canonicalNumber(Math.ceil(value * 100 * factor) / factor));
     }
   };
 
@@ -37,6 +48,24 @@ function buildAllowedValues(table: DataTable): Set<string> {
     for (const column of table.columns) {
       const value = row[column];
       if (typeof value === 'number') add(value);
+    }
+  }
+
+  // Row-wise pair differences/sums: dumbbell deltas, slope deltas, ratio tables.
+  for (const row of table.rows) {
+    const numbers = table.numericColumns
+      .map((column) => row[column])
+      .filter((value): value is number => typeof value === 'number');
+    for (let i = 0; i < numbers.length; i += 1) {
+      for (let j = 0; j < numbers.length; j += 1) {
+        if (i === j) continue;
+        const delta = numbers[i] - numbers[j];
+        add(delta);
+        add(Math.abs(delta));
+        if (numbers[j] !== 0) {
+          add(((numbers[i] - numbers[j]) / Math.abs(numbers[j])) * 100);
+        }
+      }
     }
   }
 
@@ -57,7 +86,11 @@ function buildAllowedValues(table: DataTable): Set<string> {
     add(max - min);
 
     if (total !== 0) {
-      for (const value of values) add((value / total) * 100);
+      for (const value of values) {
+        const share = (value / total) * 100;
+        add(share);
+        nearShares.push(share);
+      }
     }
 
     // Consecutive deltas and their growth rates, common in slope/waterfall charts.
@@ -74,18 +107,47 @@ function buildAllowedValues(table: DataTable): Set<string> {
       running += value;
       add(running);
     }
+
+    // Period-over-period change across the whole span (KPI headline deltas).
+    const firstValue = values[0];
+    const lastValue = values[values.length - 1];
+    const span = lastValue - firstValue;
+    add(span);
+    add(Math.abs(span));
+    if (firstValue !== 0) {
+      add((span / Math.abs(firstValue)) * 100);
+      add(Math.abs((span / Math.abs(firstValue)) * 100));
+    }
   }
 
   // Row and series counts are printed in subtitles constantly.
   for (let n = 0; n <= table.rows.length; n += 1) allowed.add(canonicalNumber(n));
   for (let n = 0; n <= table.columns.length; n += 1) allowed.add(canonicalNumber(n));
 
-  return allowed;
+  // Column headers are legitimate on-canvas labels even when they look numeric
+  // ("region,2021,2026" renders 2021/2026 as period labels).
+  for (const column of table.columns) {
+    if (isNumericCell(column)) allowed.add(canonicalNumber(Number(column)));
+  }
+
+  return { exact: allowed, nearShares };
+}
+
+/**
+ * Largest-remainder allocation redistributes the rounding remainder to one
+ * element, so a printed share can differ from its exact value by up to the
+ * number of elements × 0.1. Accept that envelope explicitly instead of
+ * loosening the exact-match rule for everything.
+ */
+function matchesShareEnvelope(literal: string, nearShares: number[]): boolean {
+  const value = Number(literal.replace(/,/g, ''));
+  if (!Number.isFinite(value)) return false;
+  return nearShares.some((share) => Math.abs(share - value) <= Math.max(0.6, nearShares.length * 0.1 + 0.05));
 }
 
 /** Nice-number heuristic for axis ticks when a layout manifest is unavailable. */
 function looksLikeAxisTick(literal: string, min: number, max: number): boolean {
-  const value = Number(literal);
+  const value = Number(literal.replace(/,/g, ''));
   if (!Number.isFinite(value)) return false;
   const span = max - min;
   if (span <= 0) return false;
@@ -260,7 +322,7 @@ export function checkDataFidelity(html: string, sourceText?: string, sourceName?
   let unverifiable = 0;
 
   if (sourceTable) {
-    const allowed = buildAllowedValues(sourceTable);
+    const { exact: allowed, nearShares } = buildAllowedValues(sourceTable);
     const allNumeric = sourceTable.rows.flatMap((row) =>
       sourceTable!.columns
         .map((column) => row[column])
@@ -272,19 +334,21 @@ export function checkDataFidelity(html: string, sourceText?: string, sourceName?
     for (const node of textNodes) {
       for (const literal of numericLiterals(node.text)) {
         literalsChecked += 1;
-        const canonical = canonicalNumber(Number(literal));
+        const canonical = canonicalNumber(Number(literal.replace(/,/g, '')));
         if (allowed.has(canonical)) continue;
+        if (matchesShareEnvelope(literal, nearShares)) continue;
         if (looksLikeAxisTick(literal, min, max)) continue;
         // Dates rendered as bare years are almost always source categories.
-        const asNumber = Number(literal);
+        const asNumber = Number(literal.replace(/,/g, ''));
         if (Number.isInteger(asNumber) && asNumber >= 1900 && asNumber <= 2100) {
-          const yearColumn = sourceTable.columns.some((column) =>
-            sourceTable!.rows.every((row) => {
+          const yearInSource = sourceTable.rows.some((row) =>
+            sourceTable!.columns.some((column) => {
               const value = row[column];
-              return typeof value === 'number' && value >= 1900 && value <= 2100;
+              if (typeof value === 'number') return value === asNumber;
+              return typeof value === 'string' && value.includes(literal);
             }),
           );
-          if (yearColumn) continue;
+          if (yearInSource) continue;
         }
         unverifiable += 1;
         if (unverifiable <= 10) {

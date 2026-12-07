@@ -131,7 +131,7 @@ export function drawAxis(scene: Scene, input: AxisInput): void {
     if (x < frame.left - 1 || x > frame.right + 1) continue;
     scene.text({
       x,
-      y: frame.bottom + fontSize + 12,
+      y: frame.bottom + fontSize + 8,
       text: `${formatTick(tick, input.step)}${suffix}`,
       fontSize,
       fontFamily: theme.typography.mono,

@@ -157,12 +157,26 @@ export const THEMES: Theme[] = [
 
 export const DEFAULT_THEME_ID = 'economist';
 
+/** Short aliases so the CLI accepts `--theme ft` and friends. */
+const THEME_ALIASES: Record<string, string> = {
+  eco: 'economist',
+  economist_light: 'economist',
+  ft: 'financial-times',
+  'financialtimes': 'financial-times',
+  'new-york-times': 'nyt',
+  nytimes: 'nyt',
+  dark: 'noir',
+  midnight: 'noir',
+};
+
 export function getTheme(id?: string): Theme {
   if (!id) return THEMES[0];
-  const found = THEMES.find((theme) => theme.id === id.toLowerCase());
+  const key = id.toLowerCase().trim();
+  const resolved = THEME_ALIASES[key] ?? key;
+  const found = THEMES.find((theme) => theme.id === resolved);
   if (!found) {
     const available = THEMES.map((theme) => theme.id).join(', ');
-    throw new Error(`Unknown theme "${id}". Available themes: ${available}`);
+    throw new Error(`Unknown theme "${id}". Available themes: ${available} (aliases: ${Object.keys(THEME_ALIASES).join(', ')})`);
   }
   return found;
 }

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>All three regions followed the same S-curve, weeks apart</title>
+<meta name="description" content="Weekly agent-drafted pull request share (%)" />
+<meta name="generator" content="chartcraft-viz" />
+<meta name="color-scheme" content="light" />
+<meta name="chartcraft-slug" content="all-three-regions-followed-the-same-s-curve-weeks-apart" />
+<style>
+  :root {
+    --cc-paper: #F6F3EC;
+    --cc-ink: #1A1917;
+    --cc-muted: #5F5B53;
+    --cc-accent: #C41E22;
+    --cc-grid: #DDD7CC;
+    --cc-surface: #FFFFFF;
+    --cc-positive: #1F5C99;
+    --cc-negative: #C41E22;
+    --cc-series-1: #C41E22;
+    --cc-series-2: #1C4E80;
+    --cc-series-3: #2E7D6B;
+    --cc-series-4: #0D1930;
+    --cc-series-5: #4A4038;
+    --cc-series-6: #7F6CB4;
+  }
+  :root {
+    --cc-display-font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+    --cc-body-font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+    --cc-mono-font: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    padding: 44px 24px 56px;
+    background: var(--cc-paper);
+    color: var(--cc-ink);
+    font-family: var(--cc-body-font);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .cc-shell {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .chart-kicker {
+    font-family: var(--cc-mono-font);
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cc-accent);
+    margin: 0 0 12px;
+  }
+
+  .chart-title,
+  h1.chart-title {
+    font-family: var(--cc-display-font);
+    font-size: clamp(1.55rem, 3.1vw, 2.15rem);
+    line-height: 1.16;
+    font-weight: 600;
+    letter-spacing: -0.014em;
+    margin: 0 0 10px;
+    max-width: 30ch;
+    text-wrap: balance;
+  }
+
+  .chart-subtitle {
+    font-size: 0.94rem;
+    color: var(--cc-muted);
+    margin: 0 0 26px;
+    max-width: 62ch;
+  }
+
+  .cc-stage {
+    position: relative;
+    border-top: 2px solid var(--cc-ink);
+    padding-top: 16px;
+  }
+
+  .cc-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .cc-chart text {
+    font-family: var(--cc-mono-font);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cc-chart .series-label {
+    font-family: var(--cc-display-font);
+  }
+
+  .cc-chart [data-tip] {
+    cursor: crosshair;
+    outline: none;
+  }
+
+  .cc-chart [data-tip]:hover,
+  .cc-chart [data-tip]:focus-visible {
+    opacity: 0.78;
+  }
+
+  .cc-chart [data-tip]:focus-visible {
+    stroke: var(--cc-ink);
+    stroke-width: 1.5;
+  }
+
+  .cc-tooltip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    background: var(--cc-ink);
+    color: var(--cc-paper);
+    font-family: var(--cc-mono-font);
+    font-size: 11.5px;
+    line-height: 1.5;
+    padding: 7px 10px;
+    border-radius: 3px;
+    white-space: pre-line;
+    max-width: 280px;
+    z-index: 20;
+  }
+
+  .cc-actions {
+    display: flex;
+    gap: 8px;
+    margin: 4px 0 0;
+    justify-content: flex-end;
+  }
+
+  .cc-actions button {
+    font-family: var(--cc-mono-font);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cc-ink);
+    background: transparent;
+    border: 1px solid var(--cc-grid);
+    border-radius: 2px;
+    padding: 6px 11px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .cc-actions button:hover,
+  .cc-actions button:focus-visible {
+    border-color: var(--cc-ink);
+    background: var(--cc-surface);
+    outline: none;
+  }
+
+  .cc-note {
+    font-size: 0.84rem;
+    color: var(--cc-muted);
+    margin: 18px 0 0;
+    max-width: 66ch;
+  }
+
+  .chart-source {
+    font-size: 0.76rem;
+    color: var(--cc-muted);
+    margin: 22px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--cc-grid);
+    font-family: var(--cc-mono-font);
+  }
+
+  .cc-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: baseline;
+  }
+
+  .cc-verified {
+    font-family: var(--cc-mono-font);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cc-muted);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 26px 16px 36px; }
+    .chart-title { font-size: 1.34rem; }
+    .cc-verified { display: none; }
+  }
+
+  @media print {
+    body { padding: 0; }
+    .cc-actions { display: none; }
+    .cc-stage { break-inside: avoid; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+</style>
+</head>
+<body>
+<main class="cc-shell">
+  <p class="chart-kicker">The Economist</p>
+  <h1 class="chart-title">All three regions followed the same S-curve, weeks apart</h1>
+  <p class="chart-subtitle">Weekly agent-drafted pull request share (%)</p>
+
+  <figure class="cc-stage" style="margin:0">
+    <svg class="cc-chart" viewBox="0 0 860 440" role="img" aria-label="All three regions followed the same S-curve, weeks apart. Weekly agent-drafted pull request share (%)" xmlns="http://www.w3.org/2000/svg">
+<text x="54" y="26" font-size="12" font-weight="600" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-ink)">North America</text><line x1="54" y1="38" x2="54" y2="193" stroke="var(--cc-grid)" stroke-width="1" stroke-linecap="round"/><line x1="54" y1="193" x2="437" y2="193" stroke="var(--cc-grid)" stroke-width="1" stroke-linecap="round"/><line x1="54" y1="193" x2="437" y2="193" stroke="var(--cc-grid)" stroke-width="1" opacity="0.7" stroke-linecap="round"/><text x="48" y="196.74" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end">-20</text><line x1="54" y1="115.5" x2="437" y2="115.5" stroke="var(--cc-grid)" stroke-width="1" opacity="0.7" stroke-linecap="round"/><text x="48" y="119.24" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end">20</text><line x1="54" y1="76.75" x2="437" y2="76.75" stroke="var(--cc-grid)" stroke-width="1" opacity="0.7" stroke-linecap="round"/><line x1="54" y1="38" x2="437" y2="38" stroke="var(--cc-grid)" stroke-width="1" opacity="0.7" stroke-linecap="round"/><text x="48" y="41.74" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end">60</text><path d="M54,130.23 L101.88,125.58 L149.75,121.12 L197.63,116.28 L245.5,110.85 L293.38,104.07 L341.25,97.68 L389.13,89.15 L437,82.37" fill="none" stroke="var(--cc-series-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="437" cy="82.37" r="3.4" fill="var(--cc-series-1)"/><circle class="hit" cx="54.00" cy="130.22" r="10" fill="transparent" data-tip="North America
+W1: 12.4"/><circle class="hit" cx="101.88" cy="125.58" r="10" fill="transparent" data-tip="North America
+W2: 14.8"/><circle class="hit" cx="149.75" cy="121.12" r="10" fill="transparent" data-tip="North America
+W3: 17.1"/><circle class="hit" cx="197.63" cy="116.28" r="10" fill="transparent" data-tip="North America
+W4: 19.6"/><circle class="hit" cx="245.50" cy="110.85" r="10" fill="transparent" data-tip="North America
+W5: 22.4"/><circle class="hit" cx="293.38" cy="104.07" r="10" fill="transparent" data-tip="North America
+W6: 25.9"/><circle class="hit" cx="341.25" cy="97.67" r="10" fill="transparent" data-tip="North America
+W7: 29.2"/><circle class="hit" cx="389.13" cy="89.15" r="10" fill="transparent" data-tip="North America
+W8: 33.6"/><circle class="hit" cx="437.00" cy="82.37" r="10" fill="transparent" data-tip="North America
+W9: 37.1"/><text x="459" y="26" font-size="12" font-weight="600" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-ink)">Europe</text><line x1="459" y1="38" x2="459" y2="193" stroke="var(--cc-grid)" stroke-width="1" stroke-linecap="round"/><line x1="459" y1="193" x2="842" y2="193" stroke="var(--cc-grid)" stroke-width="1" stroke-linecap="round"/><line x1="459" y1="193" x2="842" y2="193" stroke="var(--cc-grid)" stroke-width="1" opacity="0.7" stroke-linecap="round"/><line x1="459" y1="115.5" x2="842" y2="115.5" stroke="var(--cc-grid)" stroke-width="1" opacity="0.7" stroke-linecap="round"/><line x1="459" y1="76.75" x2="842" y2="76.75" stroke="var(--cc-grid)" stroke-width="1" opacity="0.7" stroke-linecap="round"/><line x1="459" y1="38" x2="842" y2="38" stroke="var(--cc-grid)" stroke-width="1" opacity="0.7" stroke-linecap="round"/><path d="M459,134.68 L506.88,131.19 L554.75,128.29 L602.63,124.8 L650.5,119.76 L698.38,114.73 L746.25,109.49 L794.13,102.33 L842,97.09" fill="none" stroke="var(--cc-series-2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="842" cy="97.09" r="3.4" fill="var(--cc-series-2)"/><circle class="hit" cx="459.00" cy="134.68" r="10" fill="transparent" data-tip="Europe
+W1: 10.1"/><circle class="hit" cx="506.88" cy="131.19" r="10" fill="transparent" data-tip="Europe
+W2: 11.9"/><circle class="hit" cx="554.75" cy="128.29" r="10" fill="transparent" data-tip="Europe
+W3: 13.4"/><circle class="hit" cx="602.63" cy="124.80" r="10" fill="transparent" data-tip="Europe
+W4: 15.2"/><circle class="hit" cx="650.50" cy="119.76" r="10" fill="transparent" data-tip="Europe
+W5: 17.8"/><circle class="hit" cx="698.38" cy="114.72" r="10" fill="transparent" data-tip="Europe
+W6: 20.4"/><circle class="hit" cx="746.25" cy="109.49" r="10" fill="transparent" data-tip="Europe
+W7: 23.1"/><circle class="hit" cx="794.13" cy="102.33" r="10" fill="transparent" data-tip="Europe
+W8: 26.8"/><circle class="hit" cx="842.00" cy="97.09" r="10" fill="transparent" data-tip="Europe
+W9: 29.5"/><text x="54" y="239" font-size="12" font-weight="600" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-ink)">Asia-Pacific</text><line x1="54" y1="251" x2="54" y2="406" stroke="var(--cc-grid)" stroke-width="1" stroke-linecap="round"/><line x1="54" y1="406" x2="437" y2="406" stroke="var(--cc-grid)" stroke-width="1" stroke-linecap="round"/><line x1="54" y1="406" x2="437" y2="406" stroke="var(--cc-grid)" stroke-width="1" opacity="0.7" stroke-linecap="round"/><text x="48" y="409.74" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end">-20</text><line x1="54" y1="328.5" x2="437" y2="328.5" stroke="var(--cc-grid)" stroke-width="1" opacity="0.7" stroke-linecap="round"/><text x="48" y="332.24" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end">20</text><line x1="54" y1="289.75" x2="437" y2="289.75" stroke="var(--cc-grid)" stroke-width="1" opacity="0.7" stroke-linecap="round"/><line x1="54" y1="251" x2="437" y2="251" stroke="var(--cc-grid)" stroke-width="1" opacity="0.7" stroke-linecap="round"/><text x="48" y="254.74" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end">60</text><path d="M54,350.59 L101.88,347.49 L149.75,342.45 L197.63,336.44 L245.5,330.24 L293.38,323.27 L341.25,316.1 L389.13,307.38 L437,299.83" fill="none" stroke="var(--cc-series-3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="437" cy="299.83" r="3.4" fill="var(--cc-series-3)"/><circle class="hit" cx="54.00" cy="350.59" r="10" fill="transparent" data-tip="Asia-Pacific
+W1: 8.6"/><circle class="hit" cx="101.88" cy="347.49" r="10" fill="transparent" data-tip="Asia-Pacific
+W2: 10.2"/><circle class="hit" cx="149.75" cy="342.45" r="10" fill="transparent" data-tip="Asia-Pacific
+W3: 12.8"/><circle class="hit" cx="197.63" cy="336.44" r="10" fill="transparent" data-tip="Asia-Pacific
+W4: 15.9"/><circle class="hit" cx="245.50" cy="330.24" r="10" fill="transparent" data-tip="Asia-Pacific
+W5: 19.1"/><circle class="hit" cx="293.38" cy="323.27" r="10" fill="transparent" data-tip="Asia-Pacific
+W6: 22.7"/><circle class="hit" cx="341.25" cy="316.10" r="10" fill="transparent" data-tip="Asia-Pacific
+W7: 26.4"/><circle class="hit" cx="389.13" cy="307.38" r="10" fill="transparent" data-tip="Asia-Pacific
+W8: 30.9"/><circle class="hit" cx="437.00" cy="299.82" r="10" fill="transparent" data-tip="Asia-Pacific
+W9: 34.8"/><text x="54" y="420" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)">W1</text><text x="437" y="420" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end">W9</text>
+    </svg>
+    <div class="cc-tooltip" aria-hidden="true"></div>
+  </figure>
+
+  <div class="cc-actions">
+    <button type="button" data-cc-action="svg" aria-label="Download chart as SVG">SVG</button>
+    <button type="button" data-cc-action="png" aria-label="Download chart as PNG">PNG</button>
+    <button type="button" data-cc-action="csv" aria-label="Download the embedded dataset as CSV">CSV</button>
+  </div>
+
+  <div class="cc-footer">
+    <p class="chart-source">Source: ChartCraft Sample Benchmark (2026)</p>
+    <span class="cc-verified">chartcraft · 4/4 gates</span>
+  </div>
+</main>
+
+<script type="application/json" id="chart-data">
+[
+  {
+    "week": "W1",
+    "North America": 12.4,
+    "Europe": 10.1,
+    "Asia-Pacific": 8.6
+  },
+  {
+    "week": "W2",
+    "North America": 14.8,
+    "Europe": 11.9,
+    "Asia-Pacific": 10.2
+  },
+  {
+    "week": "W3",
+    "North America": 17.1,
+    "Europe": 13.4,
+    "Asia-Pacific": 12.8
+  },
+  {
+    "week": "W4",
+    "North America": 19.6,
+    "Europe": 15.2,
+    "Asia-Pacific": 15.9
+  },
+  {
+    "week": "W5",
+    "North America": 22.4,
+    "Europe": 17.8,
+    "Asia-Pacific": 19.1
+  },
+  {
+    "week": "W6",
+    "North America": 25.9,
+    "Europe": 20.4,
+    "Asia-Pacific": 22.7
+  },
+  {
+    "week": "W7",
+    "North America": 29.2,
+    "Europe": 23.1,
+    "Asia-Pacific": 26.4
+  },
+  {
+    "week": "W8",
+    "North America": 33.6,
+    "Europe": 26.8,
+    "Asia-Pacific": 30.9
+  },
+  {
+    "week": "W9",
+    "North America": 37.1,
+    "Europe": 29.5,
+    "Asia-Pacific": 34.8
+  }
+]
+</script>
+
+<script type="application/json" id="chart-layout">
+{
+  "viewBox": [
+    0,
+    0,
+    860,
+    440
+  ],
+  "blocks": [
+    {
+      "role": "panel-title",
+      "text": "North America",
+      "x": 54,
+      "y": 14.48,
+      "w": 92.33,
+      "h": 14.4,
+      "fontSize": 12,
+      "anchor": "start"
+    },
+    {
+      "role": "y-tick",
+      "text": "-20",
+      "x": 29.27,
+      "y": 186.18,
+      "w": 18.73,
+      "h": 13.2,
+      "fontSize": 11,
+      "anchor": "end"
+    },
+    {
+      "role": "y-tick",
+      "text": "20",
+      "x": 33.71,
+      "y": 108.68,
+      "w": 14.29,
+      "h": 13.2,
+      "fontSize": 11,
+      "anchor": "end"
+    },
+    {
+      "role": "y-tick",
+      "text": "60",
+      "x": 33.71,
+      "y": 31.18,
+      "w": 14.29,
+      "h": 13.2,
+      "fontSize": 11,
+      "anchor": "end"
+    },
+    {
+      "role": "panel-title",
+      "text": "Europe",
+      "x": 459,
+      "y": 14.48,
+      "w": 44.71,
+      "h": 14.4,
+      "fontSize": 12,
+      "anchor": "start"
+    },
+    {
+      "role": "panel-title",
+      "text": "Asia-Pacific",
+      "x": 54,
+      "y": 227.48,
+      "w": 75.31,
+      "h": 14.4,
+      "fontSize": 12,
+      "anchor": "start"
+    },
+    {
+      "role": "y-tick",
+      "text": "-20",
+      "x": 29.27,
+      "y": 399.18,
+      "w": 18.73,
+      "h": 13.2,
+      "fontSize": 11,
+      "anchor": "end"
+    },
+    {
+      "role": "y-tick",
+      "text": "20",
+      "x": 33.71,
+      "y": 321.68,
+      "w": 14.29,
+      "h": 13.2,
+      "fontSize": 11,
+      "anchor": "end"
+    },
+    {
+      "role": "y-tick",
+      "text": "60",
+      "x": 33.71,
+      "y": 244.18,
+      "w": 14.29,
+      "h": 13.2,
+      "fontSize": 11,
+      "anchor": "end"
+    },
+    {
+      "role": "x-tick",
+      "text": "W1",
+      "x": 54,
+      "y": 409.44,
+      "w": 17.62,
+      "h": 13.2,
+      "fontSize": 11,
+      "anchor": "start"
+    },
+    {
+      "role": "x-tick",
+      "text": "W9",
+      "x": 419.38,
+      "y": 409.44,
+      "w": 17.62,
+      "h": 13.2,
+      "fontSize": 11,
+      "anchor": "end"
+    }
+  ],
+  "rects": [
+    {
+      "role": "series-line",
+      "x": 54,
+      "y": 82.37,
+      "w": 383,
+      "h": 47.859999999999985
+    },
+    {
+      "role": "series-dot",
+      "x": 433.6,
+      "y": 78.97,
+      "w": 6.8,
+      "h": 6.8
+    },
+    {
+      "role": "series-line",
+      "x": 459,
+      "y": 97.09,
+      "w": 383,
+      "h": 37.59
+    },
+    {
+      "role": "series-dot",
+      "x": 838.6,
+      "y": 93.69,
+      "w": 6.8,
+      "h": 6.8
+    },
+    {
+      "role": "series-line",
+      "x": 54,
+      "y": 299.83,
+      "w": 383,
+      "h": 50.75999999999999
+    },
+    {
+      "role": "series-dot",
+      "x": 433.6,
+      "y": 296.43,
+      "w": 6.8,
+      "h": 6.8
+    }
+  ],
+  "valueTicks": [
+    -20,
+    0,
+    20,
+    40,
+    60
+  ],
+  "markCount": 6,
+  "seriesCount": 3,
+  "chartType": "small-multiples",
+  "zeroBaseline": true,
+  "dualAxis": false
+}
+</script>
+
+<script>
+
+(function () {
+  'use strict';
+
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function tokenValue(name) {
+    try {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function chartRows() {
+    var node = document.getElementById('chart-data');
+    if (!node) return [];
+    try {
+      var parsed = JSON.parse(node.textContent || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function baseName() {
+    var raw = (document.title || 'chartcraft-chart').trim();
+    return raw.replace(/[\\/:*?"<>|\s]+/g, '-').slice(0, 80) || 'chartcraft-chart';
+  }
+
+  function download(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+      a.remove();
+    }, 400);
+  }
+
+  /* ---------- tooltip ---------- */
+  function initTooltip() {
+    var stage = document.querySelector('.cc-stage');
+    var tip = document.querySelector('.cc-tooltip');
+    if (!stage || !tip) return;
+
+    var marks = stage.querySelectorAll('[data-tip]');
+    if (!marks.length) return;
+
+    var hideTimer = null;
+
+    function place(target) {
+      var rect = target.getBoundingClientRect();
+      var stageRect = stage.getBoundingClientRect();
+      var x = rect.left - stageRect.left + rect.width / 2;
+      var y = rect.top - stageRect.top;
+      tip.textContent = target.getAttribute('data-tip');
+      tip.classList.add('is-visible');
+      var width = tip.offsetWidth;
+      var left = Math.min(Math.max(8, x - width / 2), Math.max(8, stageRect.width - width - 8));
+      var top = Math.max(8, y - tip.offsetHeight - 10);
+      tip.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px)';
+      tip.style.opacity = '1';
+    }
+
+    function hide() {
+      tip.style.opacity = '0';
+      tip.classList.remove('is-visible');
+    }
+
+    Array.prototype.forEach.call(marks, function (mark) {
+      mark.addEventListener('mouseenter', function () {
+        if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+        place(mark);
+      });
+      mark.addEventListener('mouseleave', function () {
+        hideTimer = setTimeout(hide, 40);
+      });
+      mark.addEventListener('focus', function () { place(mark); });
+      mark.addEventListener('blur', hide);
+      if (!mark.hasAttribute('tabindex')) mark.setAttribute('tabindex', '0');
+      if (!mark.hasAttribute('aria-label')) {
+        mark.setAttribute('aria-label', mark.getAttribute('data-tip') || 'data point');
+      }
+    });
+
+    stage.addEventListener('mouseleave', hide);
+  }
+
+  /* ---------- svg export ---------- */
+  function resolveVars(clone) {
+    var cache = {};
+    var nodes = [clone].concat(Array.prototype.slice.call(clone.querySelectorAll('*')));
+    nodes.forEach(function (node) {
+      if (!node.getAttribute) return;
+      ['fill', 'stroke', 'stop-color', 'flood-color'].forEach(function (attr) {
+        var raw = node.getAttribute(attr);
+        if (!raw || raw.indexOf('var(') === -1) return;
+        node.setAttribute(attr, raw.replace(/var\(\s*(--[a-z0-9-]+)\s*(?:,\s*([^)]*))?\)/gi, function (_, name, fallback) {
+          if (!(name in cache)) cache[name] = tokenValue(name) || fallback || '';
+          return cache[name];
+        }));
+      });
+      var style = node.getAttribute('style');
+      if (style && style.indexOf('var(') !== -1) {
+        node.setAttribute('style', style.replace(/var\(\s*(--[a-z0-9-]+)\s*(?:,\s*([^)]*))?\)/gi, function (_, name, fallback) {
+          if (!(name in cache)) cache[name] = tokenValue(name) || fallback || '';
+          return cache[name];
+        }));
+      }
+    });
+  }
+
+  function serialiseSvg() {
+    var svg = document.querySelector('.cc-chart');
+    if (!svg) return null;
+    var clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', SVG_NS);
+    clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+
+    // Hit areas are transparent interaction surfaces; strip them from the artifact.
+    Array.prototype.forEach.call(clone.querySelectorAll('.hit'), function (node) {
+      node.remove();
+    });
+    resolveVars(clone);
+
+    var viewBox = (svg.getAttribute('viewBox') || '0 0 860 420').split(/\s+/).map(Number);
+    var paper = tokenValue('--cc-paper') || '#FFFFFF';
+    var bg = document.createElementNS(SVG_NS, 'rect');
+    bg.setAttribute('x', String(viewBox[0]));
+    bg.setAttribute('y', String(viewBox[1]));
+    bg.setAttribute('width', String(viewBox[2]));
+    bg.setAttribute('height', String(viewBox[3]));
+    bg.setAttribute('fill', paper);
+    clone.insertBefore(bg, clone.firstChild);
+
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+  }
+
+  function exportSvg() {
+    var source = serialiseSvg();
+    if (!source) return;
+    download(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }), baseName() + '.svg');
+  }
+
+  function exportPng(scale) {
+    var source = serialiseSvg();
+    var svg = document.querySelector('.cc-chart');
+    if (!source || !svg) return;
+
+    var viewBox = (svg.getAttribute('viewBox') || '0 0 860 420').split(/\s+/).map(Number);
+    var width = Math.round(viewBox[2] * scale);
+    var height = Math.round(viewBox[3] * scale);
+    if (width * height > 40e6) return;
+
+    var blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var image = new Image();
+
+    image.onload = function () {
+      var canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = tokenValue('--cc-paper') || '#FFFFFF';
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(image, 0, 0, width, height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function (png) {
+        if (png) download(png, baseName() + '@' + scale + 'x.png');
+      }, 'image/png');
+    };
+    image.onerror = function () { URL.revokeObjectURL(url); };
+    image.src = url;
+  }
+
+  /* ---------- csv re-export straight from #chart-data ---------- */
+  function csvCell(value) {
+    if (value === null || value === undefined) return '';
+    var text = String(value);
+    return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+
+  function exportCsv() {
+    var rows = chartRows();
+    if (!rows.length) return;
+    var columns = [];
+    rows.forEach(function (row) {
+      Object.keys(row).forEach(function (key) {
+        if (columns.indexOf(key) === -1) columns.push(key);
+      });
+    });
+    var lines = [columns.map(csvCell).join(',')];
+    rows.forEach(function (row) {
+      lines.push(columns.map(function (column) { return csvCell(row[column]); }).join(','));
+    });
+    download(new Blob([lines.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' }), baseName() + '.csv');
+  }
+
+  function initActions() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cc-action]'), function (button) {
+      button.addEventListener('click', function () {
+        var action = button.getAttribute('data-cc-action');
+        if (action === 'svg') exportSvg();
+        else if (action === 'png') exportPng(2);
+        else if (action === 'csv') exportCsv();
+      });
+    });
+  }
+
+  function ready(fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+    else fn();
+  }
+
+  ready(function () {
+    // Provenance marker: the runtime really consumes the embedded dataset.
+    window.CHART_DATA = chartRows();
+    window.CHARTCRAFT = { rows: window.CHART_DATA, exportSvg: exportSvg, exportPng: exportPng, exportCsv: exportCsv };
+    initTooltip();
+    initActions();
+  });
+})();
+
+</script>
+</body>
+</html>

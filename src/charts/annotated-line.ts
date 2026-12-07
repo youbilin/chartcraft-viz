@@ -176,5 +176,6 @@ export const annotatedLine: ChartDefinition = {
   family: 'trend',
   minSeries: 1,
   maxSeries: 3,
+  preferredHeight: () => 430,
   render,
 };

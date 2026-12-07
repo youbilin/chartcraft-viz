@@ -145,10 +145,14 @@ export function extractSvgRoot(html: string): SvgRoot | null {
   };
 }
 
-/** All numeric literals in a text node, keeping their literal spelling. */
+/**
+ * All numeric literals in a text node, keeping their literal spelling.
+ * Thousands separators are part of the number: "4,820" is one literal (4820),
+ * never "4" and "820".
+ */
 export function numericLiterals(text: string): string[] {
   const out: string[] = [];
-  const re = /-?\d+(?:\.\d+)?/g;
+  const re = /-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?/g;
   let match: RegExpExecArray | null;
   while ((match = re.exec(text)) !== null) {
     out.push(match[0]);

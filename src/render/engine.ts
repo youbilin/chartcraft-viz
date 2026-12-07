@@ -82,7 +82,8 @@ export function renderFromTable(table: DataTable, options: RenderOptions): Rende
     source,
     annotations: options.annotations ?? [],
     width: options.width ?? 860,
-    height: options.height ?? (definition.kind === 'annotated-line' ? 430 : 470),    labels: {
+    height: options.height ?? definition.preferredHeight(dataset),
+    labels: {
       first: dataset.categories[0] ?? '',
       last: dataset.categories[dataset.categories.length - 1] ?? '',
     },

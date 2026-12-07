@@ -107,6 +107,21 @@ const CVD_MATRIX: Record<CvdType, [number, number, number, number, number, numbe
 
 export const CVD_TYPES: CvdType[] = ['deuteranopia', 'protanopia', 'tritanopia'];
 
+/**
+ * Per-type separation floors (CIEDE2000).
+ *
+ * Deuteranopia (1 in 12 men) and protanopia (1 in 100) are the ones that
+ * actually destroy categorical palettes, so they get the strict floor.
+ * Tritanopia is ~1 in 10,000 and mostly collapses blue/green; a lower floor keeps
+ * the promise honest without forcing every palette into four hues.
+ */
+export const CVD_MIN_DELTA_E: Record<CvdType, number> = {
+  deuteranopia: 12,
+  protanopia: 12,
+  tritanopia: 8,
+  achromatopsia: 8,
+};
+
 /** Simulate dichromatic vision on an sRGB color. */
 export function simulateCvd(color: Rgb, type: CvdType): Rgb {
   const m = CVD_MATRIX[type];

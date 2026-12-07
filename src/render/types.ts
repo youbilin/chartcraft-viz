@@ -21,18 +21,19 @@ export interface ChartRenderInput {
   subtitle: string;
   source: string;
   annotations: Annotation[];
-  /** Canvas width/height overrides. */
+  /** Canvas width in px. */
   width: number;
+  /** Canvas height in px; already resolved from `preferredHeight` when unset. */
   height: number;
-  /** Horizontal layout hint: index 0 = first period, 1 = last period. */
+  /** First/last period labels, for slope-chart endpoint text. */
   labels: { first: string; last: string };
 }
 
 export interface ChartRenderResult {
   scene: Scene;
-  manifest: LayoutManifest;
   /** Canvas the chart wants, after any per-type adjustment. */
   viewBox: [number, number, number, number];
+  manifest: LayoutManifest;
 }
 
 export interface ChartDefinition {
@@ -47,5 +48,10 @@ export interface ChartDefinition {
   minSeries: number;
   /** Maximum series that still reads well. */
   maxSeries: number;
+  /**
+   * Canvas height this chart needs for the given dataset (px).
+   * Horizontal charts grow with row count; square-ish charts do not.
+   */
+  preferredHeight: (dataset: ChartDataset) => number;
   render: (input: ChartRenderInput) => ChartRenderResult;
 }
