@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-12-07T11:37:06.033Z",
+  "dataset": "data/agent-adoption.csv",
+  "before": {
+    "passed": false,
+    "passedCount": 1,
+    "totalGates": 4,
+    "codes": [
+      "UNVERIFIED_RENDERED_NUMBER",
+      "MISSING_COLOR_TOKENS",
+      "MISSING_ACCENT_TOKEN",
+      "MISSING_SERIES_TOKENS",
+      "WEAK_TAKEAWAY_TITLE",
+      "MISSING_SOURCE_FOOTNOTE",
+      "MISSING_SUBTITLE_UNITS",
+      "FORBIDDEN_DROP_SHADOW",
+      "FORBIDDEN_3D",
+      "FORBIDDEN_GRADIENT_ON_MARKS",
+      "BAR_WITHOUT_VALUE_LABELS",
+      "CHART_DATA_UNUSED"
+    ],
+    "gates": [
+      {
+        "gate": "data-fidelity",
+        "status": "fail",
+        "summary": "Data fidelity failed with 4 issue(s)."
+      },
+      {
+        "gate": "color-contrast",
+        "status": "fail",
+        "summary": "Color contrast check failed with 3 issue(s)."
+      },
+      {
+        "gate": "layout-overflow",
+        "status": "pass",
+        "summary": "Geometry verified: 17 label box(es), 0 collision(s), nothing outside the 860×470 canvas."
+      },
+      {
+        "gate": "editorial-lint",
+        "status": "fail",
+        "summary": "Editorial lint failed with 8 issue(s)."
+      }
+    ]
+  },
+  "after": {
+    "passed": true,
+    "passedCount": 4,
+    "totalGates": 4,
+    "gates": [
+      {
+        "gate": "data-fidelity",
+        "status": "pass",
+        "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 13 rendered number(s)."
+      },
+      {
+        "gate": "color-contrast",
+        "status": "pass",
+        "summary": "WCAG AA contrast passed (ink 15.85:1) and 6 series stay ≥ ΔE 12 under CVD."
+      },
+      {
+        "gate": "layout-overflow",
+        "status": "pass",
+        "summary": "Geometry verified: 13 label box(es), 0 collision(s), nothing outside the 860×430 canvas."
+      },
+      {
+        "gate": "editorial-lint",
+        "status": "pass",
+        "summary": "All 23 editorial rules passed (title, provenance, palette discipline, zero slop)."
+      }
+    ]
+  }
+}

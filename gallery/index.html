@@ -25,6 +25,7 @@
     </a>
     <nav aria-label="Sections">
       <a href="#gates">Gates</a>
+      <a href="#compare">Before / After</a>
       <a href="#gallery">Gallery</a>
       <a href="#themes">Themes</a>
       <a href="#run">Run it</a>
@@ -79,6 +80,42 @@
        All 23 editorial rules passed (title, provenance, palette discipline, zero slop).
 
 <span class="ok">4/4 editorial checks passed</span> <span class="dim">(6.5ms, chartcraft v0.2.0)</span></pre>
+    </div>
+  </section>
+
+  <section class="section" id="compare">
+    <div class="wrap">
+      <div class="section__head">
+        <div>
+          <span class="section__eyebrow">Before / after</span>
+          <h2>The same rows. Both charts are honestly drawn from them.</h2>
+        </div>
+        <p class="section__note">
+          The left chart is what a bare prompt produces: a placeholder headline, a rainbow ramp on
+          bars, a truncated axis, hand-rounded percentages and no source. The right one is the same
+          dataset through ChartCraft. Run both through the verifier and only one survives.
+        </p>
+      </div>
+      <div class="compare">
+        <figure class="compare__panel">
+          <div class="compare__frame compare__frame--bad">
+            <iframe src="compare/before.html" title="Default AI chart, failing verification" loading="lazy" scrolling="no"></iframe>
+          </div>
+          <figcaption class="compare__cap">
+            <span class="compare__verdict compare__verdict--bad">1/4 gates</span>
+            <span class="compare__codes">UNVERIFIED_RENDERED_NUMBER · MISSING_COLOR_TOKENS · MISSING_ACCENT_TOKEN · MISSING_SERIES_TOKENS · WEAK_TAKEAWAY_TITLE · …</span>
+          </figcaption>
+        </figure>
+        <figure class="compare__panel">
+          <div class="compare__frame compare__frame--good">
+            <iframe src="compare/after.html" title="ChartCraft chart, passing all four gates" loading="lazy" scrolling="no"></iframe>
+          </div>
+          <figcaption class="compare__cap">
+            <span class="compare__verdict compare__verdict--good">4/4 gates</span>
+            <span class="compare__codes">every number traceable to the source</span>
+          </figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -819,7 +856,22 @@
   // Same-origin iframes are previewed as "chart only": the generated document's
   // own headline, kicker and export buttons are hidden, and the iframe is scaled
   // to the card width so the visitor reads the real SVG, not a screenshot.
+  function fitCompare() {
+    Array.prototype.forEach.call(document.querySelectorAll('.compare__frame'), function (frame) {
+      var iframe = frame.querySelector('iframe');
+      if (!iframe) return;
+      var scale = (frame.clientWidth || 480) / 860;
+      iframe.style.transform = 'scale(' + scale + ')';
+      var doc = null;
+      try { doc = iframe.contentDocument; } catch (err) { doc = null; }
+      var natural = doc && doc.body ? doc.body.scrollHeight : 560;
+      iframe.style.height = natural + 'px';
+      frame.style.height = Math.round(natural * scale) + 'px';
+    });
+  }
+
   function fit() {
+    fitCompare();
     Array.prototype.forEach.call(document.querySelectorAll('.card__frame'), function (frame) {
       var iframe = frame.querySelector('iframe');
       if (!iframe) return;

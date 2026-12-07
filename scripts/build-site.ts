@@ -45,6 +45,19 @@ interface Manifest {
 
 const manifest = JSON.parse(readFileSync(resolve('gallery/manifest.json'), 'utf8')) as Manifest;
 
+interface CompareSummary {
+  dataset: string;
+  before: { passed: boolean; passedCount: number; totalGates: number; codes: string[] };
+  after: { passed: boolean; passedCount: number; totalGates: number };
+}
+
+let compare: CompareSummary | null = null;
+try {
+  compare = JSON.parse(readFileSync(resolve('gallery/compare/summary.json'), 'utf8')) as CompareSummary;
+} catch {
+  compare = null;
+}
+
 const THEME_SWATCHES: Record<string, string[]> = {
   economist: ['#F6F3EC', '#1A1917', '#C41E22', '#1C4E80', '#2E7D6B'],
   'financial-times': ['#FFF1E5', '#0F2A38', '#0D7680', '#990F3D', '#B06A10'],
@@ -145,6 +158,7 @@ const html = `<!DOCTYPE html>
     </a>
     <nav aria-label="Sections">
       <a href="#gates">Gates</a>
+      <a href="#compare">Before / After</a>
       <a href="#gallery">Gallery</a>
       <a href="#themes">Themes</a>
       <a href="#run">Run it</a>
@@ -202,7 +216,43 @@ const html = `<!DOCTYPE html>
     </div>
   </section>
 
-  <section class="section" id="gates">
+${compare ? `  <section class="section" id="compare">
+    <div class="wrap">
+      <div class="section__head">
+        <div>
+          <span class="section__eyebrow">Before / after</span>
+          <h2>The same rows. Both charts are honestly drawn from them.</h2>
+        </div>
+        <p class="section__note">
+          The left chart is what a bare prompt produces: a placeholder headline, a rainbow ramp on
+          bars, a truncated axis, hand-rounded percentages and no source. The right one is the same
+          dataset through ChartCraft. Run both through the verifier and only one survives.
+        </p>
+      </div>
+      <div class="compare">
+        <figure class="compare__panel">
+          <div class="compare__frame compare__frame--bad">
+            <iframe src="compare/before.html" title="Default AI chart, failing verification" loading="lazy" scrolling="no"></iframe>
+          </div>
+          <figcaption class="compare__cap">
+            <span class="compare__verdict compare__verdict--bad">${compare.before.passedCount}/${compare.before.totalGates} gates</span>
+            <span class="compare__codes">${escape(compare.before.codes.slice(0, 5).join(' · '))}${compare.before.codes.length > 5 ? ' · …' : ''}</span>
+          </figcaption>
+        </figure>
+        <figure class="compare__panel">
+          <div class="compare__frame compare__frame--good">
+            <iframe src="compare/after.html" title="ChartCraft chart, passing all four gates" loading="lazy" scrolling="no"></iframe>
+          </div>
+          <figcaption class="compare__cap">
+            <span class="compare__verdict compare__verdict--good">${compare.after.passedCount}/${compare.after.totalGates} gates</span>
+            <span class="compare__codes">every number traceable to the source</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+` : ''}  <section class="section" id="gates">
     <div class="wrap">
       <div class="section__head">
         <div>
@@ -361,7 +411,22 @@ ${themeCards}
   // Same-origin iframes are previewed as "chart only": the generated document's
   // own headline, kicker and export buttons are hidden, and the iframe is scaled
   // to the card width so the visitor reads the real SVG, not a screenshot.
+  function fitCompare() {
+    Array.prototype.forEach.call(document.querySelectorAll('.compare__frame'), function (frame) {
+      var iframe = frame.querySelector('iframe');
+      if (!iframe) return;
+      var scale = (frame.clientWidth || 480) / 860;
+      iframe.style.transform = 'scale(' + scale + ')';
+      var doc = null;
+      try { doc = iframe.contentDocument; } catch (err) { doc = null; }
+      var natural = doc && doc.body ? doc.body.scrollHeight : 560;
+      iframe.style.height = natural + 'px';
+      frame.style.height = Math.round(natural * scale) + 'px';
+    });
+  }
+
   function fit() {
+    fitCompare();
     Array.prototype.forEach.call(document.querySelectorAll('.card__frame'), function (frame) {
       var iframe = frame.querySelector('iframe');
       if (!iframe) return;

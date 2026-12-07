@@ -37,7 +37,8 @@
     "test:watch": "node --test --watch tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "site": "node scripts/build-site.ts",
-    "build": "node scripts/build-gallery.ts && node scripts/build-site.ts"
+    "build": "node scripts/build-gallery.ts && node scripts/build-compare.ts && node scripts/build-site.ts",
+    "compare": "node scripts/build-compare.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

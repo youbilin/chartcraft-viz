@@ -47,6 +47,9 @@ jobs:
       - name: Build the gallery and enforce 4/4 gates on all 12 cases
         run: node scripts/build-gallery.ts
 
+      - name: Build the before/after comparison and assert it still proves the point
+        run: node scripts/build-compare.ts
+
       - name: Build the static site
         run: node scripts/build-site.ts
 
@@ -94,6 +97,7 @@ jobs:
       - name: Build gallery artifacts
         run: |
           node scripts/build-gallery.ts
+          node scripts/build-compare.ts
           node scripts/build-site.ts
 
       - name: Assemble the publish directory

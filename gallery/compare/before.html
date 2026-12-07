@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Agent adoption chart</title>
+<style>
+  body { margin:0; background:#F4F5F7; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 900px; margin: 24px auto; background: #FFFFFF; border-radius: 14px; padding: 22px; box-shadow: 0 18px 40px -24px rgba(15,23,42,.5); }
+  h1 { font-size: 20px; margin: 0 0 4px; color: #111827; }
+  .sub { color: #6B7280; font-size: 13px; margin: 0 0 12px; }
+  svg { display:block; width: 100%; height: auto; }
+  .chart-3d { transform: perspective(800px) rotateY(-6deg); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="chart-title">Chart</h1>
+  <p class="sub">Agent adoption by year</p>
+  <svg viewBox="0 0 860 470" class="chart-3d" role="img" aria-label="chart">
+      <text x="50" y="404" font-size="11" fill="#BBBBBB" text-anchor="end">4%</text>
+      <text x="50" y="321.2972972972973" font-size="11" fill="#BBBBBB" text-anchor="end">13%</text>
+      <text x="50" y="238.59459459459458" font-size="11" fill="#BBBBBB" text-anchor="end">22%</text>
+      <text x="50" y="155.8918918918919" font-size="11" fill="#BBBBBB" text-anchor="end">31%</text>
+      <text x="50" y="64" font-size="11" fill="#BBBBBB" text-anchor="end">41%</text>
+      <rect x="38" y="400" width="44" height="0" fill="url(#g0)" style="filter: drop-shadow(0 6px 8px rgba(0,0,0,.45))" class="bar"/>
+        <defs><linearGradient id="g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF0000"/><stop offset="1" stop-color="#000000"/></linearGradient></defs>
+      <rect x="186" y="372.43243243243245" width="44" height="27.56756756756755" fill="url(#g1)" style="filter: drop-shadow(0 6px 8px rgba(0,0,0,.45))" class="bar"/>
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7F00"/><stop offset="1" stop-color="#000000"/></linearGradient></defs>
+      <rect x="334" y="317.2972972972973" width="44" height="82.70270270270271" fill="url(#g2)" style="filter: drop-shadow(0 6px 8px rgba(0,0,0,.45))" class="bar"/>
+        <defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFF00"/><stop offset="1" stop-color="#000000"/></linearGradient></defs>
+      <rect x="482" y="262.1621621621622" width="44" height="137.8378378378378" fill="url(#g3)" style="filter: drop-shadow(0 6px 8px rgba(0,0,0,.45))" class="bar"/>
+        <defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00FF00"/><stop offset="1" stop-color="#000000"/></linearGradient></defs>
+      <rect x="630" y="179.45945945945945" width="44" height="220.54054054054055" fill="url(#g4)" style="filter: drop-shadow(0 6px 8px rgba(0,0,0,.45))" class="bar"/>
+        <defs><linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0000FF"/><stop offset="1" stop-color="#000000"/></linearGradient></defs>
+      <rect x="778" y="60" width="44" height="340" fill="url(#g5)" style="filter: drop-shadow(0 6px 8px rgba(0,0,0,.45))" class="bar"/>
+        <defs><linearGradient id="g5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B00FF"/><stop offset="1" stop-color="#000000"/></linearGradient></defs>
+      <text x="60" y="392" font-size="9" fill="#999999" text-anchor="middle">4%</text>
+      <text x="208" y="364.43243243243245" font-size="9" fill="#999999" text-anchor="middle">7%</text>
+      <text x="356" y="309.2972972972973" font-size="9" fill="#999999" text-anchor="middle">13%</text>
+      <text x="504" y="254.1621621621622" font-size="9" fill="#999999" text-anchor="middle">19%</text>
+      <text x="652" y="171.45945945945945" font-size="9" fill="#999999" text-anchor="middle">28%</text>
+      <text x="800" y="52" font-size="9" fill="#999999" text-anchor="middle">41%</text>
+      <rect x="60" y="436" width="10" height="10" fill="#FF0000"/><text x="76" y="445" font-size="10" fill="#888888">2021</text>
+      <rect x="150" y="436" width="10" height="10" fill="#FF0028"/><text x="166" y="445" font-size="10" fill="#888888">2022</text>
+      <rect x="240" y="436" width="10" height="10" fill="#FF0050"/><text x="256" y="445" font-size="10" fill="#888888">2023</text>
+      <rect x="330" y="436" width="10" height="10" fill="#FF0078"/><text x="346" y="445" font-size="10" fill="#888888">2024</text>
+      <rect x="420" y="436" width="10" height="10" fill="#FF00a0"/><text x="436" y="445" font-size="10" fill="#888888">2025</text>
+      <rect x="510" y="436" width="10" height="10" fill="#FF00c8"/><text x="526" y="445" font-size="10" fill="#888888">2026</text>
+  </svg>
+</div>
+<script type="application/json" id="chart-data">
+[
+  {
+    "year": 2021,
+    "share": 4.2
+  },
+  {
+    "year": 2022,
+    "share": 6.8
+  },
+  {
+    "year": 2023,
+    "share": 12.4
+  },
+  {
+    "year": 2024,
+    "share": 18.9
+  },
+  {
+    "year": 2025,
+    "share": 27.1
+  },
+  {
+    "year": 2026,
+    "share": 39.5
+  }
+]
+</script>
+</body>
+</html>
