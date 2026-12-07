@@ -1,0 +1,104 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ['22.18', '24']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install dev dependencies
+        run: npm ci --ignore-scripts || npm install --no-audit --no-fund --ignore-scripts
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Unit and acceptance tests
+        run: npm test
+
+      - name: Build the gallery and enforce 4/4 gates on all 12 cases
+        run: node scripts/build-gallery.ts
+
+      - name: Build the static site
+        run: node scripts/build-site.ts
+
+      - name: Smoke-test the CLI end to end
+        shell: bash
+        run: |
+          node src/cli.ts --version
+          node src/cli.ts themes
+          node src/cli.ts types
+          node src/cli.ts render data/agent-adoption.csv \
+            --chart annotated-line \
+            --title "Agent-written pull requests more than tripled since 2023" \
+            --subtitle "Share of sampled pull requests drafted with coding agents (%)" \
+            --source "Source: ChartCraft Sample Benchmark (2026)" \
+            --out out/smoke.html
+          node src/cli.ts verify out/smoke.html --source data/agent-adoption.csv
+          node src/cli.ts export out/smoke.html --svg
+          test -s out/smoke.svg
+
+  pages:
+    name: Publish live gallery
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.18'
+
+      - name: Build gallery artifacts
+        run: |
+          node scripts/build-gallery.ts
+          node scripts/build-site.ts
+
+      - name: Assemble the publish directory
+        run: |
+          mkdir -p public
+          cp -r gallery/. public/
+          cp data/*.csv public/ 2>/dev/null || true
+          touch public/.nojekyll
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

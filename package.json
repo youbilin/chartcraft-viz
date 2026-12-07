@@ -37,8 +37,8 @@
     "test:watch": "node --test --watch tests/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": {},
   "devDependencies": {
+    "playwright": "^1.65.2",
     "typescript": "^5.8.0"
   }
 }

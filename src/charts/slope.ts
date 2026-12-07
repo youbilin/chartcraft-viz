@@ -44,7 +44,7 @@ function decollide(items: Slot[], minGap: number, top: number, bottom: number): 
 }
 
 function render(input: ChartRenderInput): ChartRenderResult {
-  const { dataset, theme, labels } = input;
+  const { dataset, theme } = input;
   if (dataset.series.length < 2) {
     throw new Error('slope needs exactly two series (two periods). Provide two value columns.');
   }
@@ -60,20 +60,21 @@ function render(input: ChartRenderInput): ChartRenderResult {
   const leftLabelWidth = Math.max(
     ...names.map((name) => measureText(name, { fontSize: labelSize })),
   );
-  const rightLabelWidth = Math.max(
-    ...names.map((name) =>
-      measureText(`${name}  ${formatValue(endSeries.points.find((p) => p.category === name)?.value ?? 0)}`, {
-        fontSize: labelSize,
-      }),
-    ),
-  );
+  const rightNameWidth = Math.max(...names.map((name) => measureText(name, { fontSize: labelSize })));
+  const rightValueWidth = Math.max(...names.map((name) =>
+    measureText(formatValue(endSeries.points.find((p) => p.category === name)?.value ?? 0), {
+      fontSize: theme.typography.axisSize + 1,
+      fontWeight: 600,
+    }),
+  ));
+  const rightLabelWidth = rightNameWidth + rightValueWidth + 34;
 
   const frame = computeFrame({
     canvasWidth: width,
     canvasHeight: height,
     // Extra 48px gutter so category labels never share the axis-tick column.
     leftPad: Math.min(320, Math.max(186, leftLabelWidth + 78)),
-    rightPad: Math.min(300, Math.max(150, rightLabelWidth + 26)),
+    rightPad: Math.min(340, Math.max(160, rightLabelWidth + 20)),
     topPad: 34,
     bottomPad: 62,
   });
@@ -123,9 +124,11 @@ function render(input: ChartRenderInput): ChartRenderResult {
   decollide(rightSlots, minGap, frame.top, frame.bottom);
 
   // Period headers.
+  // Period headers are the two series names: for a slope the columns *are* the
+  // periods ("2021" / "2026"), not the categories.
   for (const [x, label] of [
-    [xStart, labels.first || startSeries.name],
-    [xEnd, labels.last || endSeries.name],
+    [xStart, startSeries.name],
+    [xEnd, endSeries.name],
   ] as [number, string][]) {
     scene.text({
       x,
@@ -151,7 +154,7 @@ function render(input: ChartRenderInput): ChartRenderResult {
     const y0 = yScale(pair.before);
     const y1 = yScale(pair.after);
     const rising = pair.after >= pair.before;
-    const color = rising ? 'var(--cc-series-2)' : 'var(--cc-accent)';
+    const color = rising ? 'var(--cc-positive)' : 'var(--cc-negative)';
     const delta = pair.after - pair.before;
     const tip = `${name}\n${startSeries.name}: ${formatValue(pair.before)}\n${endSeries.name}: ${formatValue(pair.after)}\nchange: ${delta >= 0 ? '+' : ''}${formatValue(delta)}`;
 
@@ -193,13 +196,14 @@ function render(input: ChartRenderInput): ChartRenderResult {
       role: 'category-label',
     });
     scene.text({
-      x: xEnd + 12 + measureText(name, { fontSize: labelSize }) + 8,
+      x: xEnd + 12 + rightNameWidth + 12,
       y: rightSlot.labelY + labelSize * 0.36,
       text: formatValue(pair.after),
       fontSize: theme.typography.axisSize + 1,
       fontFamily: theme.typography.mono,
       fontWeight: 600,
       fill: rising ? 'var(--cc-positive)' : 'var(--cc-negative)',
+      anchor: 'start',
       role: 'value-label',
     });
   }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T11:04:23.914Z",
+  "generatedAt": "2026-12-07T11:13:03.315Z",
   "total": 12,
   "passed": 12,
   "themes": [
@@ -40,12 +40,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 18.97,
+      "durationMs": 9.96,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 14 rendered number(s)."
+          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 13 rendered number(s)."
         },
         {
           "gate": "color-contrast",
@@ -55,7 +55,7 @@
         {
           "gate": "layout-overflow",
           "status": "pass",
-          "summary": "Geometry verified: 15 label box(es), 0 collision(s), nothing outside the 860×430 canvas."
+          "summary": "Geometry verified: 13 label box(es), 0 collision(s), nothing outside the 860×430 canvas."
         },
         {
           "gate": "editorial-lint",
@@ -79,12 +79,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 5.86,
+      "durationMs": 5.36,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 23 rendered number(s)."
+          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 22 rendered number(s)."
         },
         {
           "gate": "color-contrast",
@@ -94,7 +94,7 @@
         {
           "gate": "layout-overflow",
           "status": "pass",
-          "summary": "Geometry verified: 17 label box(es), 0 collision(s), nothing outside the 860×392 canvas."
+          "summary": "Geometry verified: 16 label box(es), 0 collision(s), nothing outside the 860×392 canvas."
         },
         {
           "gate": "editorial-lint",
@@ -118,7 +118,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.11,
+      "durationMs": 3.18,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -162,7 +162,7 @@
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 5 embedded record(s) against 15 source cell(s) and 9 rendered number(s)."
+          "summary": "Verified 5 embedded record(s) against 15 source cell(s) and 11 rendered number(s)."
         },
         {
           "gate": "color-contrast",
@@ -196,12 +196,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.75,
+      "durationMs": 2.45,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 12 rendered number(s)."
+          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 11 rendered number(s)."
         },
         {
           "gate": "color-contrast",
@@ -211,7 +211,7 @@
         {
           "gate": "layout-overflow",
           "status": "pass",
-          "summary": "Geometry verified: 19 label box(es), 0 collision(s), nothing outside the 860×450 canvas."
+          "summary": "Geometry verified: 18 label box(es), 0 collision(s), nothing outside the 860×450 canvas."
         },
         {
           "gate": "editorial-lint",
@@ -235,7 +235,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.08,
+      "durationMs": 2.15,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -274,7 +274,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.19,
+      "durationMs": 2.07,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -313,12 +313,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.57,
+      "durationMs": 4.99,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 9 embedded record(s) against 36 source cell(s) and 8 rendered number(s)."
+          "summary": "Verified 9 embedded record(s) against 36 source cell(s) and 6 rendered number(s)."
         },
         {
           "gate": "color-contrast",
@@ -328,7 +328,7 @@
         {
           "gate": "layout-overflow",
           "status": "pass",
-          "summary": "Geometry verified: 11 label box(es), 0 collision(s), nothing outside the 860×440 canvas."
+          "summary": "Geometry verified: 9 label box(es), 0 collision(s), nothing outside the 860×440 canvas."
         },
         {
           "gate": "editorial-lint",
@@ -352,7 +352,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.63,
+      "durationMs": 2.26,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -391,7 +391,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 3.62,
+      "durationMs": 6.12,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -430,7 +430,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.86,
+      "durationMs": 4.46,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -469,7 +469,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.25,
+      "durationMs": 1.7,
       "gates": [
         {
           "gate": "data-fidelity",
