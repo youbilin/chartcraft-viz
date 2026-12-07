@@ -10,7 +10,7 @@ import { niceDomain, formatValue, band } from '../core/scale.ts';
 import { buildManifest, createScene } from '../render/scene.ts';
 import { computeHorizontalFrame, drawAxis } from '../render/layout.ts';
 import type { ChartDefinition, ChartRenderInput, ChartRenderResult } from '../render/types.ts';
-import { measureText, truncate } from '../core/text-metrics.ts';
+import { measureText, truncate, reserveWidth } from '../core/text-metrics.ts';
 import { escapeXml } from '../core/html.ts';
 import { rankedPoints, toShares } from '../core/dataset.ts';
 
@@ -29,7 +29,7 @@ function render(input: ChartRenderInput): ChartRenderResult {
     Math.min(
       width * 0.3,
       Math.max(
-        ...labels.map((label) => measureText(label, { fontSize: theme.typography.labelSize })),
+        ...labels.map((label) => reserveWidth(label, { fontSize: theme.typography.labelSize })),
       ) + 8,
     ),
   );

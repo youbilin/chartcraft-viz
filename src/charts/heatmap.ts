@@ -9,7 +9,7 @@
 import { buildManifest, createScene } from '../render/scene.ts';
 import { computeFrame } from '../render/layout.ts';
 import type { ChartDefinition, ChartRenderInput, ChartRenderResult } from '../render/types.ts';
-import { measureText, truncate, textBox } from '../core/text-metrics.ts';
+import { measureText, truncate, textBox, reserveWidth } from '../core/text-metrics.ts';
 import { escapeXml } from '../core/html.ts';
 import { linear } from '../core/scale.ts';
 import { mixHex, readableInk } from '../core/color.ts';
@@ -23,7 +23,7 @@ function render(input: ChartRenderInput): ChartRenderResult {
   const columns = dataset.series;
   const rowLabelWidth = Math.min(
     190,
-    Math.max(...rows.map((label) => measureText(label, { fontSize: theme.typography.labelSize }))) + 10,
+    Math.max(...rows.map((label) => reserveWidth(label, { fontSize: theme.typography.labelSize }))) + 10,
   );
   const columnLabelWidth = Math.max(
     ...columns.map((column) => measureText(column.name, { fontSize: theme.typography.axisSize })),

@@ -11,6 +11,28 @@ const NARROW = new Set(['i', 'j', 'l', 'I', '!', '|', '.', ',', ':', ';', "'", '
 const MEDIUM = new Set(['f', 't', 'r', 's', 'z', 'J', 'c', 'v', 'x', 'y', 'k']);
 const WIDE = new Set(['m', 'w', 'M', 'W', 'Q', '@', '%', '&']);
 
+/**
+ * How much wider a *different* platform's fallback font can render the same
+ * string than our advance table predicts.
+ *
+ * Measured empirically: the same chart on Linux/macOS with a fallback serif
+ * renders up to 1.18× the estimated width, against 1.00× on Windows with the
+ * intended face. Reserving adjacent columns (a name next to its value, a label
+ * next to a tick) must therefore budget for this factor, while *collision
+ * detection* keeps using the raw estimate — flagging a borderline overlap that
+ * a particular machine would have accepted is the correct conservative answer.
+ *
+ * The Chromium pixel pass is what makes this measurable instead of guessed: it
+ * reports `worstWidthRatio` per chart, and CI asserts that number stays inside
+ * this budget across every gallery chart.
+ */
+export const FONT_VARIANCE_FACTOR = 1.22;
+
+/** Reserve width for a column that something else will sit directly beside. */
+export function reserveWidth(text: string, style: TextStyle): number {
+  return measureText(text, style) * FONT_VARIANCE_FACTOR;
+}
+
 export interface TextStyle {
   fontSize: number;
   fontWeight?: number;

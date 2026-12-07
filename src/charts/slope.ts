@@ -10,7 +10,7 @@ import { niceDomain, formatValue } from '../core/scale.ts';
 import { buildManifest, createScene } from '../render/scene.ts';
 import { computeFrame, drawAxis } from '../render/layout.ts';
 import type { ChartDefinition, ChartRenderInput, ChartRenderResult } from '../render/types.ts';
-import { measureText, truncate } from '../core/text-metrics.ts';
+import { measureText, reserveWidth, truncate } from '../core/text-metrics.ts';
 import { escapeXml } from '../core/html.ts';
 import { rankedPoints } from '../core/dataset.ts';
 
@@ -58,11 +58,16 @@ function render(input: ChartRenderInput): ChartRenderResult {
 
   const labelSize = theme.typography.labelSize + 1;
   const leftLabelWidth = Math.max(
-    ...names.map((name) => measureText(name, { fontSize: labelSize })),
+    ...names.map((name) => reserveWidth(name, { fontSize: labelSize })),
   );
-  const rightNameWidth = Math.max(...names.map((name) => measureText(name, { fontSize: labelSize })));
+  // These two columns sit directly beside each other, so their width must be
+  // *reserved* (with the cross-platform font factor), not merely estimated —
+  // otherwise a fallback serif on Linux widens the name into the value.
+  const rightNameWidth = Math.max(
+    ...names.map((name) => reserveWidth(name, { fontSize: labelSize })),
+  );
   const rightValueWidth = Math.max(...names.map((name) =>
-    measureText(formatValue(endSeries.points.find((p) => p.category === name)?.value ?? 0), {
+    reserveWidth(formatValue(endSeries.points.find((p) => p.category === name)?.value ?? 0), {
       fontSize: theme.typography.axisSize + 1,
       fontWeight: 600,
     }),
@@ -74,7 +79,7 @@ function render(input: ChartRenderInput): ChartRenderResult {
     canvasHeight: height,
     // Extra 48px gutter so category labels never share the axis-tick column.
     leftPad: Math.min(320, Math.max(186, leftLabelWidth + 78)),
-    rightPad: Math.min(340, Math.max(160, rightLabelWidth + 20)),
+    rightPad: Math.min(420, Math.max(170, rightNameWidth + rightValueWidth + 44)),
     topPad: 34,
     bottomPad: 62,
   });

@@ -9,7 +9,7 @@ import { niceDomain, band, formatValue } from '../core/scale.ts';
 import { buildManifest, createScene, straightPath } from '../render/scene.ts';
 import { computeFrame, drawAxis, drawCategoryAxis } from '../render/layout.ts';
 import type { ChartDefinition, ChartRenderInput, ChartRenderResult } from '../render/types.ts';
-import { measureText } from '../core/text-metrics.ts';
+import { measureText, reserveWidth } from '../core/text-metrics.ts';
 import { escapeXml } from '../core/html.ts';
 
 
@@ -173,7 +173,7 @@ function render(input: ChartRenderInput): ChartRenderResult {
       const x = xBand.center(point.category);
       const y = yScale(point.value);
       const fontSize = theme.typography.labelSize;
-      const labelWidth = measureText(annotation.text, { fontSize, fontWeight: 600 });
+      const labelWidth = reserveWidth(annotation.text, { fontSize, fontWeight: 600 });
       const plateW = labelWidth + 8;
       const plateH = fontSize * 1.35;
       const gap = 16;

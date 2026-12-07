@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T11:45:17.800Z",
+  "generatedAt": "2026-12-07T11:48:47.717Z",
   "total": 24,
   "passed": 24,
   "themes": [
@@ -42,7 +42,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 10.34,
+      "durationMs": 7.53,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -83,7 +83,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 4.14,
+      "durationMs": 4,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -124,7 +124,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.68,
+      "durationMs": 1.43,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -165,7 +165,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.59,
+      "durationMs": 1.91,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -206,7 +206,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.05,
+      "durationMs": 1.27,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -247,7 +247,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.54,
+      "durationMs": 1.18,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -288,7 +288,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.15,
+      "durationMs": 2.14,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -329,7 +329,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.82,
+      "durationMs": 2.92,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -370,7 +370,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.7,
+      "durationMs": 2.05,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -411,7 +411,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 4.38,
+      "durationMs": 5.9,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -452,7 +452,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 4.51,
+      "durationMs": 4.9,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -493,7 +493,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 0.81,
+      "durationMs": 1.54,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -534,7 +534,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.56,
+      "durationMs": 2.67,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -575,7 +575,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.34,
+      "durationMs": 1.37,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -616,7 +616,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.01,
+      "durationMs": 1.59,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -657,7 +657,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.16,
+      "durationMs": 1.58,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -698,7 +698,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.7,
+      "durationMs": 1,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -739,7 +739,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.97,
+      "durationMs": 1.13,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -780,7 +780,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.73,
+      "durationMs": 2.91,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -821,7 +821,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 3.13,
+      "durationMs": 4.81,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -862,7 +862,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.84,
+      "durationMs": 1.7,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -903,7 +903,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 4.35,
+      "durationMs": 6.44,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -944,7 +944,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 3.2,
+      "durationMs": 3.59,
       "gates": [
         {
           "gate": "data-fidelity",
@@ -985,7 +985,7 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 0.82,
+      "durationMs": 0.88,
       "gates": [
         {
           "gate": "data-fidelity",

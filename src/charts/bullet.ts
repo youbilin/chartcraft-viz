@@ -9,7 +9,7 @@ import { niceDomain, formatValue, band } from '../core/scale.ts';
 import { buildManifest, createScene } from '../render/scene.ts';
 import { computeHorizontalFrame } from '../render/layout.ts';
 import type { ChartDefinition, ChartRenderInput, ChartRenderResult } from '../render/types.ts';
-import { measureText, truncate } from '../core/text-metrics.ts';
+import { measureText, truncate, reserveWidth } from '../core/text-metrics.ts';
 import { escapeXml } from '../core/html.ts';
 
 function render(input: ChartRenderInput): ChartRenderResult {
@@ -28,7 +28,7 @@ function render(input: ChartRenderInput): ChartRenderResult {
 
   const labelWidth = Math.min(
     190,
-    Math.max(...labels.map((label) => measureText(label, { fontSize: theme.typography.labelSize }))) + 8,
+    Math.max(...labels.map((label) => reserveWidth(label, { fontSize: theme.typography.labelSize }))) + 8,
   );
 
   const frame = computeHorizontalFrame({ canvasWidth: width, canvasHeight: height, topPad: 22, bottomPad: 40 }, labelWidth);

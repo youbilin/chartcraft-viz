@@ -10,7 +10,7 @@ import { buildManifest, createScene } from '../render/scene.ts';
 import { computeFrame } from '../render/layout.ts';
 import type { ChartDefinition, ChartRenderInput, ChartRenderResult } from '../render/types.ts';
 import { formatValue } from '../core/scale.ts';
-import { measureText, truncate } from '../core/text-metrics.ts';
+import { measureText, truncate, reserveWidth } from '../core/text-metrics.ts';
 import { escapeXml } from '../core/html.ts';
 
 function render(input: ChartRenderInput): ChartRenderResult {
@@ -21,7 +21,7 @@ function render(input: ChartRenderInput): ChartRenderResult {
   // The label column takes the width the longest label actually needs, capped so
   // a single long category cannot starve the value columns.
   const widestLabel = Math.max(
-    ...dataset.categories.map((label) => measureText(label, { fontSize: theme.typography.labelSize })),
+    ...dataset.categories.map((label) => reserveWidth(label, { fontSize: theme.typography.labelSize })),
   );
   // Label column: enough for the widest label, capped so values keep room.
   const firstColumnWidth = Math.max(
