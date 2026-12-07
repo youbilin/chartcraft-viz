@@ -26,7 +26,8 @@ chartcraft render data/adoption.csv --chart annotated-line --theme economist \
 4/4 editorial checks passed (6.5ms, chartcraft v0.2.0)
 ```
 
-**[▶ Live gallery — 12 charts, all verified, all interactive](https://youbilin.github.io/chartcraft-viz/)**
+**[▶ Live gallery — 24 charts across 4 themes, all verified, all interactive](https://youbilin.github.io/chartcraft-viz/)**  
+**[Before / after](https://youbilin.github.io/chartcraft-viz/#compare)** — the same rows, one chart that fails the gates and one that passes.
 
 ---
 
@@ -155,8 +156,10 @@ skill and the agent gets both the editorial rules and the verifier loop.
 
 ```bash
 npm test                 # 53 tests: gates, colour science, data, render, perf
-node scripts/build-gallery.ts   # renders + verifies all 12 cases, fails on any gate
+node scripts/build-gallery.ts   # renders + verifies all 24 cases, fails on any gate
+node scripts/build-compare.ts   # builds before/after and asserts one fails, one passes
 node scripts/build-site.ts      # regenerates the static gallery page
+npm run build                   # all three, in order
 npx tsc --noEmit         # types only, no build output
 ```
 

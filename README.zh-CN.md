@@ -25,7 +25,8 @@ chartcraft render data/adoption.csv --chart annotated-line --theme economist \
 4/4 editorial checks passed (6.5ms, chartcraft v0.2.0)
 ```
 
-**[▶ 在线画廊 —— 12 张图，全部通过校验，全部可交互](https://youbilin.github.io/chartcraft-viz/)**
+**[▶ 在线画廊 —— 24 张图、4 套主题，全部通过校验，全部可交互](https://youbilin.github.io/chartcraft-viz/)**  
+**[Before / After 对比](https://youbilin.github.io/chartcraft-viz/#compare)** —— 同一份数据，一张过不了门禁，一张 4/4 通过。
 
 ---
 
@@ -132,8 +133,10 @@ chartcraft types  [--json]
 
 ```bash
 npm test                        # 53 个测试：门禁、色彩科学、数据、渲染、性能
-node scripts/build-gallery.ts   # 渲染并校验全部 12 个案例，任一门禁失败即构建失败
+node scripts/build-gallery.ts   # 渲染并校验全部 24 个案例，任一门禁失败即构建失败
+node scripts/build-compare.ts   # 生成 Before/After，并断言一张失败、一张通过
 node scripts/build-site.ts      # 重新生成静态画廊页
+npm run build                   # 依次执行上面三步
 npx tsc --noEmit                # 只做类型检查，无构建产物
 ```
 

@@ -59,7 +59,8 @@ pass, and 10 hand-built defects are detected 100%. Met: all 12 gallery cases pas
 | `chartcraft onboard <url>` brand extraction with WCAG repair | done | `src/onboard/brand.ts` |
 | `chartcraft export --svg` (variable freezing, printable) | done | `src/export/exporter.ts` |
 | `chartcraft export --png` with engine cascade | done | playwright → resvg → sharp |
-| 24-case interactive live gallery | done — 12 template cases, 4 themes | `gallery/` |
+| 24-case interactive live gallery (12 types × 2 themes) | done | `gallery/`, `scripts/build-gallery.ts` |
+| Self-verifying before/after comparison | done | `scripts/build-compare.ts` |
 | GitHub Actions: 3 OS × 2 Node, typecheck, tests, 12/12 gates, CLI smoke | done | `.github/workflows/ci.yml` |
 | GitHub Pages publish of the gallery | done | same workflow |
 | Agent entry points documented (Claude Code / Codex / Cursor / OpenCode / Gemini) | done | `README.md`, `skills/SKILL.md` |
@@ -68,10 +69,9 @@ pass, and 10 hand-built defects are detected 100%. Met: all 12 gallery cases pas
 
 | Item | Status | Notes |
 | --- | --- | --- |
-| Expand gallery to 24 cases (12 types × 2 themes each) | next | builder already parameterised by theme |
-| Before/After comparison figure (default AI chart vs 4/4 output) | next | needs a deliberately bad baseline artifact |
-| 20-second terminal GIF of a gate catching a tampered number | next | script the tamper + re-run |
+| 20-second terminal GIF of a gate catching a tampered number | next | the tamper + re-run is already scripted in `tests/verifier.test.ts` |
 | Two-line install (`npx skills add`) | next | depends on registry naming |
+| English walkthrough video | next | script exists as the gallery's RUN IT section |
 | LaTeX / academic export preset | next | SVG already embeds cleanly; needs a paper-size theme |
 | Optional Playwright pixel pass (`--browser-check`) | next | interface reserved, not wired |
 | Chinese chart references (`skills/references/zh/`) | next | the gates already handle CJK metrics |
