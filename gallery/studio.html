@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn a local CSV into a verified, downloadable chart.">
+  <title>Make a chart | ChartCraft</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="gallery.css">
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="dist/web/studio.js"></script>
+</head>
+<body>
+  <header class="studio-header">
+    <div class="wrap">
+      <a class="studio-brand" href="index.html">ChartCraft</a>
+      <a href="index.html#gallery">Chart gallery</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="studio-heading">
+      <h1>Make a chart</h1>
+      <p>Choose a CSV, map its columns, and review the checks before you export. Your file stays in this browser.</p>
+    </div>
+    <div class="studio-layout">
+      <form id="chart-form">
+        <section class="studio-section" aria-labelledby="data-heading">
+          <h2 id="data-heading">Data</h2>
+          <label for="file">CSV file</label>
+          <input id="file" type="file" accept=".csv,text/csv">
+          <div class="studio-file-info">
+            <button id="sample" class="studio-link" type="button">Use sample CSV</button>
+            <p id="file-status" role="status">Choose a file to get started.</p>
+          </div>
+        </section>
+        <fieldset id="settings" class="studio-settings" disabled>
+          <legend class="studio-sr">Chart settings</legend>
+          <section class="studio-section" aria-labelledby="chart-heading">
+            <h2 id="chart-heading">Chart</h2>
+            <div class="studio-pair">
+              <label>Type
+                <select id="kind">
+                  <option value="annotated-line">Line</option>
+                  <option value="ranked-bar">Ranked bars</option>
+                  <option value="data-table">Data table</option>
+                </select>
+              </label>
+              <label>Theme
+                <select id="theme">
+                  <option value="economist">Newsprint</option>
+                  <option value="financial-times">Salmon</option>
+                  <option value="nyt">White</option>
+                  <option value="noir">Noir</option>
+                </select>
+              </label>
+              <label>Category column
+                <select id="category"></select>
+              </label>
+              <label>Value column
+                <select id="value"></select>
+              </label>
+            </div>
+            <label>Headline
+              <input id="title" type="text" placeholder="State the finding" required>
+            </label>
+            <label>Subtitle
+              <input id="subtitle" type="text" placeholder="Metric, units and period" required>
+            </label>
+            <label>Source and year
+              <input id="source" type="text" placeholder="Publisher, dataset (2026)" required>
+            </label>
+            <button class="studio-button" type="submit">Update preview</button>
+          </section>
+        </fieldset>
+      </form>
+      <section class="studio-preview" aria-labelledby="preview-heading">
+        <div class="studio-preview-header">
+          <h2 id="preview-heading">Preview</h2>
+          <button id="download" class="studio-button studio-button-secondary" type="button" disabled>Download HTML</button>
+        </div>
+        <p id="check-status" class="studio-preview-status" role="status">Update the preview to run the checks.</p>
+        <div id="preview-empty" class="studio-empty">
+          <p>Your chart will appear here.</p>
+        </div>
+        <iframe id="preview" title="Chart preview" sandbox="allow-scripts allow-downloads" hidden></iframe>
+        <p id="sharing" class="studio-sharing" hidden></p>
+        <section class="studio-checks" aria-labelledby="check-heading">
+          <h2 id="check-heading">Verification</h2>
+          <ul id="check-list" hidden></ul>
+        </section>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

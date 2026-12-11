@@ -14,6 +14,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, resolve } from 'node:path';
 import { verifyChartAsync, VERSION } from './verifier.ts';
 import { renderChart } from './render/engine.ts';
+import { stampVerification } from './render/document.ts';
+import { parseRenderSpec, type InlineSpecData } from './render/spec.ts';
 import { listCharts, chartFamilies } from './render/registry.ts';
 import { THEMES, auditTheme, getTheme } from './core/themes.ts';
 import { exportSvg, exportPng } from './export/exporter.ts';
@@ -32,6 +34,7 @@ function printHelp(): void {
 
 ${BOLD}USAGE${RESET}
   chartcraft render <data.csv|data.json> --chart <kind> [options]
+  chartcraft render-spec <chartcraft.spec.json> [--out file.html] [options]
   chartcraft verify <chart.html> [--source <data.csv>] [--browser-check] [--json]
   chartcraft export <chart.html> [--svg|--png] [--out <path>] [--scale <n>]
   chartcraft onboard <url> [--out <theme.json>] [--name <label>]
@@ -52,6 +55,10 @@ ${BOLD}RENDER OPTIONS${RESET}
   --width / --height   canvas size in px
   --browser-check      also measure label geometry in Chromium (needs playwright)
 
+${BOLD}SPEC FILE${RESET}
+  schema 1 JSON with \`data\` as a relative CSV/JSON path or inline { values: [...] }
+  transforms             filter, sort and aggregate rows before chart inference
+
 ${BOLD}VERIFY OPTIONS${RESET}
   --source <file>      reference dataset for the fidelity gate
   --browser-check      render in Chromium and verify the *measured* label boxes;
@@ -59,10 +66,11 @@ ${BOLD}VERIFY OPTIONS${RESET}
   --json               machine-readable report on stdout
 
 ${BOLD}EXAMPLES${RESET}
-  chartcraft render data/pr.csv --chart annotated-line --theme economist \\
+  chartcraft render data/agent-adoption.csv --chart annotated-line --theme economist \\
     --title "Agent-assisted PRs tripled in three years" \\
+    --subtitle "Share of sampled pull requests (%)" \\
     --source "Source: Sample Benchmark (2026)" --out out/pr.html
-  chartcraft verify out/pr.html --source data/pr.csv
+  chartcraft verify out/pr.html --source data/agent-adoption.csv
 `);
 }
 
@@ -135,7 +143,9 @@ function printReport(report: VerificationReport): void {
   }
 
   const verdict = report.passed
-    ? `${GREEN}${BOLD}${report.passedCount}/${report.totalGates} editorial checks passed${RESET}`
+    ? report.sourceComparison === 'not-provided'
+      ? `${YELLOW}Structure checks passed · source not provided${RESET}`
+      : `${GREEN}${BOLD}${report.passedCount}/${report.totalGates} editorial checks passed${RESET}`
     : `${RED}${BOLD}${report.passedCount}/${report.totalGates} editorial checks passed${RESET}`;
   process.stdout.write(`\n${verdict} ${DIM}(${report.durationMs}ms, chartcraft v${report.chartcraft.version})${RESET}\n`);
 }
@@ -155,16 +165,17 @@ async function cmdVerify(argv: string[]): Promise<number> {
 
   const html = readFileSync(resolve(htmlPath), 'utf8');
   const sourcePath = flag(flags, 'source');
-  const sourceData = sourcePath && existsSync(sourcePath) ? readFileSync(resolve(sourcePath), 'utf8') : undefined;
-
-  if (sourcePath && !sourceData) {
-    process.stderr.write(`Warning: --source ${sourcePath} not found; data fidelity runs without a reference.\n`);
+  let sourceData: string | undefined;
+  if (sourcePath !== undefined) {
+    try {
+      sourceData = readFileSync(resolve(sourcePath), 'utf8');
+    } catch {
+      process.stderr.write(`Error: cannot read source file "${sourcePath}". Check the path passed to --source.\n`);
+      return 2;
+    }
   }
 
   const browserCheck = has(flags, 'browser-check');
-  if (browserCheck) {
-    process.stdout.write(`${DIM}running the Chromium pixel pass…${RESET}\n`);
-  }
 
   const report = await verifyChartAsync({
     file: htmlPath,
@@ -239,9 +250,6 @@ async function cmdRender(argv: string[]): Promise<number> {
 
   const stem = basename(inputPath, extname(inputPath));
   const outPath = resolve(flag(flags, 'out') ?? `${stem}-${result.chart}.html`);
-  mkdirSync(dirname(outPath), { recursive: true });
-  writeFileSync(outPath, result.html, 'utf8');
-
   const report = await verifyChartAsync({
     file: outPath,
     html: result.html,
@@ -249,12 +257,94 @@ async function cmdRender(argv: string[]): Promise<number> {
     sourceData: text,
     browserCheck: has(flags, 'browser-check'),
   });
+  mkdirSync(dirname(outPath), { recursive: true });
+  writeFileSync(outPath, stampVerification(result.html, report), 'utf8');
 
   if (has(flags, 'json')) {
     process.stdout.write(`${JSON.stringify({ out: outPath, chart: result.chart, theme: result.theme.id, verification: report }, null, 2)}\n`);
   } else {
     process.stdout.write(`${GREEN}wrote${RESET} ${outPath}\n`);
     process.stdout.write(`${DIM}chart: ${result.chart} · theme: ${result.theme.id} · series: ${result.dataset.series.length}${RESET}\n\n`);
+    printReport(report);
+  }
+
+  return report.passed ? 0 : 1;
+}
+
+async function cmdRenderSpec(argv: string[]): Promise<number> {
+  const { positional, flags } = parseFlags(argv);
+  const specPath = positional[0];
+
+  if (!specPath) {
+    process.stderr.write('Error: render-spec needs a <chartcraft.spec.json> argument.\n');
+    return 2;
+  }
+  if (!existsSync(specPath)) {
+    process.stderr.write(`Error: file not found: ${specPath}\n`);
+    return 2;
+  }
+
+  let spec;
+  try {
+    spec = parseRenderSpec(readFileSync(resolve(specPath), 'utf8'), specPath);
+  } catch (err) {
+    process.stderr.write(`Error: ${(err as Error).message}\n`);
+    return 1;
+  }
+
+  let sourceText: string;
+  let sourceName: string;
+  if (typeof spec.data === 'string') {
+    const dataPath = resolve(dirname(resolve(specPath)), spec.data);
+    if (!existsSync(dataPath)) {
+      process.stderr.write(`Error: spec data file not found: ${spec.data}\n`);
+      return 2;
+    }
+    sourceText = readFileSync(dataPath, 'utf8');
+    sourceName = dataPath;
+  } else {
+    sourceText = JSON.stringify((spec.data as InlineSpecData).values);
+    sourceName = `${resolve(specPath)}#inline-values.json`;
+  }
+
+  let result;
+  try {
+    result = renderChart(sourceText, sourceName, {
+      chart: spec.chart,
+      theme: spec.theme,
+      title: spec.title,
+      subtitle: spec.subtitle,
+      source: spec.source,
+      category: spec.category,
+      series: spec.series,
+      annotations: spec.annotations,
+      transforms: spec.transforms,
+      note: spec.note,
+      width: spec.width,
+      height: spec.height,
+    });
+  } catch (err) {
+    process.stderr.write(`Error: ${(err as Error).message}\n`);
+    return 1;
+  }
+
+  const stem = basename(specPath, extname(specPath));
+  const outPath = resolve(flag(flags, 'out') ?? `${stem}-${result.chart}.html`);
+  const report = await verifyChartAsync({
+    file: outPath,
+    html: result.html,
+    source: sourceName,
+    sourceData: sourceText,
+    browserCheck: has(flags, 'browser-check'),
+  });
+  mkdirSync(dirname(outPath), { recursive: true });
+  writeFileSync(outPath, stampVerification(result.html, report), 'utf8');
+
+  if (has(flags, 'json')) {
+    process.stdout.write(`${JSON.stringify({ out: outPath, chart: result.chart, theme: result.theme.id, verification: report }, null, 2)}\n`);
+  } else {
+    process.stdout.write(`${GREEN}wrote${RESET} ${outPath}\n`);
+    process.stdout.write(`${DIM}chart: ${result.chart} · theme: ${result.theme.id} · transforms: ${spec.transforms.length}${RESET}\n\n`);
     printReport(report);
   }
 
@@ -408,6 +498,8 @@ async function main(): Promise<number> {
       return await cmdVerify(argv.slice(1));
     case 'render':
       return await cmdRender(argv.slice(1));
+    case 'render-spec':
+      return await cmdRenderSpec(argv.slice(1));
     case 'export':
       return cmdExport(argv.slice(1));
     case 'onboard':

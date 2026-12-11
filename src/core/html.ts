@@ -11,22 +11,14 @@ export interface EmbeddedChartData {
   index: number;
 }
 
-const SCRIPT_JSON_RE = /<script\b[^>]*\bid\s*=\s*["']chart-data["'][^>]*>([\s\S]*?)<\/script>/i;
-const SCRIPT_JSON_RE_ALT = /<script\b[^>]*type\s*=\s*["']application\/json["'][^>]*>([\s\S]*?)<\/script>/gi;
-
 /** Locate `<script type="application/json" id="chart-data">`. */
 export function findChartDataScript(html: string): string | null {
-  const direct = SCRIPT_JSON_RE.exec(html);
-  if (direct) return direct[1];
+  return findChartScript(html, 'chart-data');
+}
 
-  // Attribute order may be reversed: fall back to any JSON script that declares the id.
-  let match: RegExpExecArray | null;
-  SCRIPT_JSON_RE_ALT.lastIndex = 0;
-  while ((match = SCRIPT_JSON_RE_ALT.exec(html)) !== null) {
-    const tag = match[0];
-    if (/id\s*=\s*["']chart-data["']/i.test(tag)) return match[1];
-  }
-  return null;
+export function findChartScript(html: string, id: 'chart-data' | 'chart-source-data' | 'chart-spec'): string | null {
+  const pattern = new RegExp(`<script\\b[^>]*\\s+id\\s*=\\s*["']${id}["'][^>]*>([\\s\\S]*?)<\\/script>`, 'i');
+  return pattern.exec(html)?.[1] ?? null;
 }
 
 export interface SvgTextNode {

@@ -4,17 +4,21 @@
  * Two independent audits:
  *  A. `#chart-data` must reproduce the source dataset cell-for-cell (no rounding,
  *     no dropped rows, no invented columns).
- *  B. Every numeric literal rendered inside an SVG `<text>`/`<tspan>` must be
- *     explainable from the source data, its aggregates, or a declared axis tick.
- *     This is the anti-"hand-written pixel number" clause from ROADMAP §4.2.
+ *  B. Rebuild ChartCraft SVGs from their source and saved render options.
+ *     Older and third-party SVGs use a heuristic check of their numeric labels.
  */
 
 import { canonicalNumber, isNumericCell, loadTable, type DataTable } from '../core/data.ts';
 import {
+  extractSvgRoot,
   extractSvgTextNodes,
   findChartDataScript,
+  findChartScript,
   numericLiterals,
 } from '../core/html.ts';
+import { renderChartScene } from '../render/engine.ts';
+import { applyTransforms } from '../core/transforms.ts';
+import type { ChartSpec } from '../render/document.ts';
 import type { GateIssue, GateResult } from '../types.ts';
 
 /** Numbers a well-formed chart is allowed to print. */
@@ -181,7 +185,7 @@ function compareCell(
     if (typeof actual !== 'number') {
       return { ok: false, expected: expectedTrimmed, actual: actualString || '(missing)' };
     }
-    if (Math.abs(actual - expectedNumber) > 1e-9) {
+    if (actual !== expectedNumber) {
       return { ok: false, expected: expectedTrimmed, actual: String(actual) };
     }
     return { ok: true };
@@ -190,6 +194,132 @@ function compareCell(
   return actualString.trim() === expectedTrimmed
     ? { ok: true }
     : { ok: false, expected: expectedTrimmed, actual: actualString };
+}
+
+function isRecord(row: unknown): row is Record<string, unknown> {
+  return row !== null && typeof row === 'object' && !Array.isArray(row);
+}
+
+function compareEmbeddedRows(
+  rows: Record<string, unknown>[],
+  expected: DataTable,
+  block: string,
+  issues: GateIssue[],
+  sourcePrefix = '',
+): number {
+  if (rows.length !== expected.rows.length) {
+    issues.push({
+      code: `${sourcePrefix}ROW_COUNT_MISMATCH`,
+      message: `${block} has ${rows.length} row(s); expected ${expected.rows.length}.`,
+      suggestion: `Regenerate ${block} from the declared dataset and transform pipeline.`,
+      where: block,
+    });
+  }
+
+  const embeddedColumns = new Set<string>();
+  for (const row of rows) {
+    if (isRecord(row)) Object.keys(row).forEach((column) => embeddedColumns.add(column));
+  }
+  const missing = expected.columns.filter((column) => !embeddedColumns.has(column));
+  if (missing.length > 0) {
+    issues.push({
+      code: `${sourcePrefix}MISSING_COLUMN`,
+      message: `${block} is missing column(s): ${missing.join(', ')}.`,
+      suggestion: `Keep every column required to reproduce ${block}.`,
+      where: block,
+    });
+  }
+
+  const pairCount = Math.min(rows.length, expected.rows.length);
+  let cellsChecked = 0;
+  let mismatches = 0;
+  for (let rowIndex = 0; rowIndex < pairCount; rowIndex += 1) {
+    const row = rows[rowIndex];
+    if (!isRecord(row)) continue;
+    for (const [columnIndex, column] of expected.columns.entries()) {
+      cellsChecked += 1;
+      if (!Object.hasOwn(row, column)) {
+        mismatches += 1;
+        if (mismatches <= 12) {
+          issues.push({
+            code: `${sourcePrefix}MISSING_SOURCE_CELL`,
+            message: `Row ${rowIndex + 1}, column "${column}" is missing from ${block}.`,
+            where: `row ${rowIndex + 1} · ${column}`,
+          });
+        }
+        continue;
+      }
+      const result = compareCell(expected.rawRows[rowIndex][columnIndex] ?? '', row[column]);
+      if (!result.ok) {
+        mismatches += 1;
+        if (mismatches <= 12) {
+          issues.push({
+            code: `${sourcePrefix}VALUE_MISMATCH`,
+            message: `Row ${rowIndex + 1}, column "${column}": expected ${result.expected}, found ${result.actual} in ${block}.`,
+            suggestion: `Regenerate ${block} mechanically from the source data.`,
+            where: `row ${rowIndex + 1} · ${column}`,
+          });
+        }
+      }
+    }
+  }
+  if (mismatches > 12) {
+    issues.push({
+      code: `${sourcePrefix}VALUE_MISMATCH_TRUNCATED`,
+      message: `${mismatches - 12} further cell mismatch(es) suppressed for ${block}.`,
+      suggestion: `Regenerate ${block} mechanically from the source data.`,
+    });
+  }
+  return cellsChecked;
+}
+
+function compareRenderedChart(html: string, specText: string, table: DataTable): GateIssue | undefined {
+  let rebuilt: ReturnType<typeof renderChartScene>['rendered'];
+  try {
+    const spec = JSON.parse(specText) as ChartSpec;
+    if ((spec.schema !== 1 && spec.schema !== 2) || !Number.isFinite(spec.width) || !Number.isFinite(spec.height)) {
+      throw new Error('Unsupported chart specification.');
+    }
+    const transformed = spec.transforms?.length ? applyTransforms(table, spec.transforms) : table;
+    rebuilt = renderChartScene(transformed, spec).rendered;
+  } catch (error) {
+    return {
+      code: 'INVALID_CHART_SPEC',
+      message: 'The chart could not be reconstructed from its source and specification: ' + (error as Error).message,
+      where: '#chart-spec',
+    };
+  }
+
+  const expected = rebuilt.scene.toString().trim();
+  const actual = /<svg\b[^>]*>([\s\S]*?)<\/svg>/i.exec(html)?.[1].trim().replace(/\r\n/g, '\n');
+  const viewBox = extractSvgRoot(html)?.viewBox;
+  if (viewBox?.some((coordinate, index) => coordinate !== rebuilt.viewBox[index])) {
+    return {
+      code: 'RENDERED_VIEWBOX_MISMATCH',
+      message: `Expected SVG viewBox "${rebuilt.viewBox.join(' ')}"; found "${viewBox.join(' ')}".`,
+      where: 'svg[viewBox]',
+    };
+  }
+  if (actual === expected) return undefined;
+  const expectedLabels = extractSvgTextNodes(expected);
+  const actualLabels = extractSvgTextNodes(actual ?? '');
+  for (let index = 0; index < Math.max(expectedLabels.length, actualLabels.length); index += 1) {
+    const want = expectedLabels[index]?.text;
+    const found = actualLabels[index]?.text;
+    if (want === found) continue;
+    return {
+      code: 'UNVERIFIED_RENDERED_NUMBER',
+      message: 'Chart label ' + (index + 1) + ' should read "' + (want ?? '(no label)') + '"; found "' + (found ?? '(missing)') + '".',
+      where: 'SVG label ' + (index + 1),
+      suggestion: 'Regenerate the chart from the original data and column mapping.',
+    };
+  }
+  return {
+    code: 'RENDERED_MARK_MISMATCH',
+    message: 'The SVG marks do not match the geometry or tooltip values recalculated from the source.',
+    where: 'svg',
+    suggestion: 'Regenerate the chart instead of editing the SVG marks.',
+  };
 }
 
 export function checkDataFidelity(html: string, sourceText?: string, sourceName?: string): GateResult {
@@ -245,6 +375,13 @@ export function checkDataFidelity(html: string, sourceText?: string, sourceName?
       where: '#chart-data',
     });
   }
+  if (rows.some((row) => !isRecord(row))) {
+    issues.push({
+      code: 'INVALID_CHART_ROW',
+      message: 'Every embedded chart row must be an object.',
+      where: '#chart-data',
+    });
+  }
   if (rows.length === 0) {
     issues.push({
       code: 'EMPTY_CHART_DATA',
@@ -253,7 +390,18 @@ export function checkDataFidelity(html: string, sourceText?: string, sourceName?
     });
   }
 
+  const specText = findChartScript(html, 'chart-spec');
+  let spec: ChartSpec | null = null;
+  if (specText !== null) {
+    try {
+      spec = JSON.parse(specText) as ChartSpec;
+    } catch {
+      // compareRenderedChart reports the actionable invalid-spec issue below.
+    }
+  }
+
   let sourceTable: DataTable | null = null;
+  let chartTable: DataTable | null = null;
   let cellsChecked = 0;
 
   if (sourceText !== undefined) {
@@ -267,7 +415,7 @@ export function checkDataFidelity(html: string, sourceText?: string, sourceName?
     }
   }
 
-  if (sourceTable) {
+  if (sourceTable && !spec?.transforms?.length) {
     if (rows.length !== sourceTable.rows.length) {
       issues.push({
         code: 'ROW_COUNT_MISMATCH',
@@ -279,7 +427,7 @@ export function checkDataFidelity(html: string, sourceText?: string, sourceName?
 
     const chartColumns = new Set<string>();
     for (const row of rows) {
-      if (row && typeof row === 'object') Object.keys(row).forEach((k) => chartColumns.add(k));
+      if (isRecord(row)) Object.keys(row).forEach((column) => chartColumns.add(column));
     }
     const missing = sourceTable.columns.filter((column) => !chartColumns.has(column));
     if (missing.length > 0) {
@@ -294,10 +442,20 @@ export function checkDataFidelity(html: string, sourceText?: string, sourceName?
     const pairCount = Math.min(rows.length, sourceTable.rows.length);
     let tampered = 0;
     for (let i = 0; i < pairCount; i += 1) {
-      for (const column of sourceTable.columns) {
-        if (!(column in rows[i])) continue;
+      const row = rows[i];
+      if (!isRecord(row)) continue;
+      for (const [columnIndex, column] of sourceTable.columns.entries()) {
         cellsChecked += 1;
-        const result = compareCell(sourceTable.rawRows[i][sourceTable.columns.indexOf(column)] ?? '', rows[i][column]);
+        if (!Object.hasOwn(row, column)) {
+          tampered += 1;
+          if (tampered <= 12) issues.push({
+            code: 'MISSING_SOURCE_CELL',
+            message: `Row ${i + 1}, column "${column}" is missing from #chart-data.`,
+            where: `row ${i + 1} · ${column}`,
+          });
+          continue;
+        }
+        const result = compareCell(sourceTable.rawRows[i][columnIndex] ?? '', row[column]);
         if (!result.ok) {
           tampered += 1;
           if (tampered <= 12) {
@@ -320,15 +478,77 @@ export function checkDataFidelity(html: string, sourceText?: string, sourceName?
     }
   }
 
+  if (sourceTable) {
+    chartTable = sourceTable;
+    if (spec?.transforms?.length) {
+      try {
+        chartTable = applyTransforms(sourceTable, spec.transforms);
+      } catch (error) {
+        issues.push({
+          code: 'INVALID_DATA_TRANSFORM',
+          message: `The chart transform pipeline could not be applied: ${(error as Error).message}`,
+          where: '#chart-spec',
+        });
+      }
+
+      const sourceRowsText = findChartScript(html, 'chart-source-data');
+      if (sourceRowsText === null) {
+        issues.push({
+          code: 'MISSING_CHART_SOURCE_DATA',
+          message: 'A transformed chart must embed the original source rows in #chart-source-data.',
+          suggestion: 'Regenerate the chart with chartcraft render-spec.',
+          where: '#chart-source-data',
+        });
+      } else {
+        try {
+          const sourceRows = JSON.parse(sourceRowsText.trim());
+          if (Array.isArray(sourceRows) && sourceRows.every(isRecord)) {
+            cellsChecked += compareEmbeddedRows(sourceRows, sourceTable, '#chart-source-data', issues, 'SOURCE_');
+          } else {
+            issues.push({
+              code: 'INVALID_CHART_SOURCE_DATA',
+              message: '#chart-source-data must be a JSON array of row objects.',
+              where: '#chart-source-data',
+            });
+          }
+        } catch (error) {
+          issues.push({
+            code: 'INVALID_CHART_SOURCE_DATA',
+            message: `Invalid JSON inside #chart-source-data: ${(error as Error).message}`,
+            where: '#chart-source-data',
+          });
+        }
+      }
+    }
+  }
+
+  if (chartTable && spec?.transforms?.length) {
+    cellsChecked += compareEmbeddedRows(rows, chartTable, '#chart-data', issues);
+  }
+
   // ---------- Audit B: rendered numeric literals ----------
   const textNodes = extractSvgTextNodes(html);
   let literalsChecked = 0;
   let unverifiable = 0;
 
-  if (sourceTable) {
-    const { exact: allowed, nearShares } = buildAllowedValues(sourceTable);
-    const allNumeric = sourceTable.rows.flatMap((row) =>
-      sourceTable!.columns
+  if (specText === null && /<meta\s+name="chartcraft-spec"\s+content="[12]"\s*\/?\s*>/i.test(html)) {
+    issues.push({
+      code: 'MISSING_CHART_SPEC',
+      message: 'This chart is missing its saved render specification.',
+      where: '#chart-spec',
+    });
+  }
+  if (chartTable && specText !== null) {
+    literalsChecked = textNodes.reduce((total, node) => total + numericLiterals(node.text).length, 0);
+    const mismatch = compareRenderedChart(html, specText, sourceTable ?? chartTable);
+    if (mismatch) {
+      issues.push(mismatch);
+      unverifiable = mismatch.code === 'UNVERIFIED_RENDERED_NUMBER' ? 1 : 0;
+    }
+  } else if (chartTable) {
+    const { exact: allowed, nearShares } = buildAllowedValues(chartTable);
+    const allNumeric = chartTable.rows.flatMap((row) =>
+      chartTable!.columns
         .map((column) => row[column])
         .filter((value): value is number => typeof value === 'number'),
     );
@@ -345,8 +565,8 @@ export function checkDataFidelity(html: string, sourceText?: string, sourceName?
         // Dates rendered as bare years are almost always source categories.
         const asNumber = Number(literal.replace(/,/g, ''));
         if (Number.isInteger(asNumber) && asNumber >= 1900 && asNumber <= 2100) {
-          const yearInSource = sourceTable.rows.some((row) =>
-            sourceTable!.columns.some((column) => {
+          const yearInSource = chartTable.rows.some((row) =>
+            chartTable!.columns.some((column) => {
               const value = row[column];
               if (typeof value === 'number') return value === asNumber;
               return typeof value === 'string' && value.includes(literal);
@@ -378,7 +598,9 @@ export function checkDataFidelity(html: string, sourceText?: string, sourceName?
 
   const summary =
     issues.length === 0
-      ? `Verified ${rows.length} embedded record(s)${sourceTable ? ` against ${cellsChecked} source cell(s)` : ''}${literalsChecked > 0 ? ` and ${literalsChecked} rendered number(s)` : ''}.`
+      ? sourceTable
+        ? `Checked ${rows.length} embedded record(s) against ${cellsChecked} source cell(s)${spec === null ? ' with a heuristic check of SVG numbers' : ' and matched the rebuilt SVG'}.`
+        : `Checked the structure of ${rows.length} embedded record(s). Source data was not provided.`
       : `Data fidelity failed with ${issues.length} issue(s).`;
 
   return {

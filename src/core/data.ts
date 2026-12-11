@@ -70,7 +70,7 @@ export function parseCsv(text: string): string[][] {
     }
     if (ch === '\n') {
       row.push(field);
-      if (row.some((cell) => cell.trim() !== '')) rows.push(row);
+      if (row.length > 1 || row[0].trim() !== '') rows.push(row);
       row = [];
       field = '';
       i += 1;
@@ -81,8 +81,9 @@ export function parseCsv(text: string): string[][] {
     i += 1;
   }
 
+  if (inQuotes) throw new DataParseError('CSV contains an unclosed quoted field.');
   row.push(field);
-  if (row.some((cell) => cell.trim() !== '')) rows.push(row);
+  if (row.length > 1 || row[0].trim() !== '') rows.push(row);
 
   return rows;
 }
@@ -117,13 +118,12 @@ export function tableFromMatrix(matrix: string[][]): DataTable {
   const rawRows: string[][] = [];
   const rows: Record<string, CellValue>[] = [];
 
-  for (const raw of matrix.slice(1)) {
-    const padded = columns.map((_, idx) => raw[idx] ?? '');
-    rawRows.push(padded);
-    const record: Record<string, CellValue> = {};
-    columns.forEach((column, idx) => {
-      record[column] = coerce(padded[idx]);
-    });
+  for (const [index, raw] of matrix.slice(1).entries()) {
+    if (raw.length !== columns.length) {
+      throw new DataParseError(`Record ${index + 1} has ${raw.length} fields; the header defines ${columns.length}. Keep delimiters for empty cells.`);
+    }
+    rawRows.push(raw);
+    const record = Object.fromEntries(columns.map((column, idx) => [column, coerce(raw[idx])]));
     rows.push(record);
   }
 

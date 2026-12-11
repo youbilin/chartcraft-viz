@@ -28,6 +28,22 @@ test('clean chart passes all four gates', () => {
   const report = verifyChart({ file: 'clean.html', html: render(), sourceData: CSV });
   assert.equal(report.passed, true, JSON.stringify(codes(report)));
   assert.equal(report.passedCount, 4);
+  assert.equal(report.sourceComparison, 'matched');
+});
+
+test('a chart cannot borrow a number from another source row', () => {
+  const ranked = render({ chart: 'ranked-bar' });
+  const html = tamper(ranked, '>39.5 · 36.2%</text>', '>27.1 · 36.2%</text>');
+  const report = verifyChart({ file: 'ranked.html', html, sourceData: CSV });
+  const issue = gate(report, 'data-fidelity').issues.find(({ code }) => code === 'UNVERIFIED_RENDERED_NUMBER');
+  assert.match(issue?.message ?? '', /expected|should read "39\.5/);
+  assert.equal(report.sourceComparison, 'failed');
+});
+
+test('checks the presence of each source cell even when the column remains elsewhere', () => {
+  const html = tamper(render(), ',\n    "share": 39.5', '');
+  const report = verifyChart({ file: 'missing.html', html, sourceData: CSV });
+  assert.ok(codes(report).includes('MISSING_SOURCE_CELL'));
 });
 
 // ---------------------------------------------------------------------------
@@ -164,7 +180,7 @@ test('CLI verify exits non-zero on a failing chart', async () => {
   }
 });
 
-test('CLI verify --json emits a machine-readable report', async () => {
+test('CLI verify emits a pure JSON report with the browser check enabled', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'chartcraft-'));
   try {
     const chartPath = join(dir, 'chart.html');
@@ -173,7 +189,7 @@ test('CLI verify --json emits a machine-readable report', async () => {
     const { spawnSync } = await import('node:child_process');
     const result = spawnSync(
       process.execPath,
-      [resolve('src/cli.ts'), 'verify', chartPath, '--source', resolve('data/agent-adoption.csv'), '--json'],
+      [resolve('src/cli.ts'), 'verify', chartPath, '--source', resolve('data/agent-adoption.csv'), '--browser-check', '--json'],
       { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1' } },
     );
     const parsed = JSON.parse(result.stdout);
@@ -181,6 +197,28 @@ test('CLI verify --json emits a machine-readable report', async () => {
     assert.equal(parsed.passed, true);
     assert.equal(parsed.totalGates, 4);
     assert.equal(parsed.gates.length, 4);
+    assert.equal(parsed.sourceComparison, 'matched');
+    assert.equal(typeof parsed.pixel.available, 'boolean');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('CLI distinguishes a missing source from an omitted source', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'chartcraft-'));
+  try {
+    const chartPath = join(dir, 'chart.html');
+    writeFileSync(chartPath, render(), 'utf8');
+    const { spawnSync } = await import('node:child_process');
+    const command = [resolve('src/cli.ts'), 'verify', chartPath, '--json'];
+    const noSource = spawnSync(process.execPath, command, { encoding: 'utf8' });
+    assert.equal(noSource.status, 0);
+    assert.equal(JSON.parse(noSource.stdout).sourceComparison, 'not-provided');
+    const missingSource = spawnSync(process.execPath, [...command, '--source', join(dir, 'absent.csv')], {
+      encoding: 'utf8',
+    });
+    assert.equal(missingSource.status, 2);
+    assert.match(missingSource.stderr, /cannot read source file/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

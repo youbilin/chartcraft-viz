@@ -13,6 +13,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { renderChart } from '../src/render/engine.ts';
+import { stampVerification } from '../src/render/document.ts';
 import { verifyChart } from '../src/verifier.ts';
 import type { VerificationReport } from '../src/types.ts';
 
@@ -146,7 +147,7 @@ const goodReport: VerificationReport = verifyChart({
 
 mkdirSync(resolve('gallery/compare'), { recursive: true });
 writeFileSync(resolve('gallery/compare/before.html'), BAD_HTML, 'utf8');
-writeFileSync(resolve('gallery/compare/after.html'), GOOD.html, 'utf8');
+writeFileSync(resolve('gallery/compare/after.html'), stampVerification(GOOD.html, goodReport), 'utf8');
 
 const badCodes = [...new Set(badReport.gates.flatMap((gate) => gate.issues.map((issue) => issue.code)))];
 const goodPassed = goodReport.passed;

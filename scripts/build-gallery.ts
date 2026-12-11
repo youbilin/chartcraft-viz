@@ -8,6 +8,7 @@
 import { mkdirSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { renderChart } from '../src/render/engine.ts';
+import { stampVerification } from '../src/render/document.ts';
 import { verifyChart } from '../src/verifier.ts';
 import { listCharts } from '../src/render/registry.ts';
 import { THEMES } from '../src/core/themes.ts';
@@ -332,7 +333,7 @@ for (const testCase of ALL_CASES) {
   });
 
   const file = join(outDir, `${testCase.id}.html`);
-  writeFileSync(file, result.html, 'utf8');
+  writeFileSync(file, stampVerification(result.html, report), 'utf8');
 
   const definition = listCharts().find((item) => item.kind === testCase.chart)!;
   const theme = THEMES.find((item) => item.id === testCase.theme)!;

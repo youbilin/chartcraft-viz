@@ -6,6 +6,7 @@
 <title>Cohort D holds retention best all the way to renewal</title>
 <meta name="description" content="Retained share of each cohort at key milestones (%)" />
 <meta name="generator" content="chartcraft-viz" />
+<meta name="chartcraft-spec" content="2" />
 <meta name="color-scheme" content="light" />
 <meta name="chartcraft-slug" content="cohort-d-holds-retention-best-all-the-way-to-renewal" />
 <style>
@@ -29,6 +30,7 @@
     --cc-display-font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Noto Serif CJK SC", serif;
     --cc-body-font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Noto Serif CJK SC", serif;
     --cc-mono-font: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --cc-chart-width: 860px;
   }
 
   *,
@@ -39,7 +41,7 @@
 
   body {
     margin: 0;
-    padding: 44px 24px 56px;
+    padding: clamp(32px, 6vw, 72px) clamp(20px, 5vw, 52px);
     background: var(--cc-paper);
     color: var(--cc-ink);
     font-family: var(--cc-body-font);
@@ -54,54 +56,76 @@
     margin: 0 auto;
   }
 
-  .chart-kicker {
-    font-family: var(--cc-mono-font);
-    font-size: 10.5px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--cc-accent);
-    margin: 0 0 12px;
+  .cc-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
-  .chart-title,
-  h1.chart-title {
+  .chart-kicker {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--cc-muted);
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chart-kicker::before {
+    content: '';
+    background: var(--cc-accent);
+    width: 1.5rem;
+    height: 2px;
+  }
+
+  .chart-title {
     font-family: var(--cc-display-font);
-    font-size: clamp(1.55rem, 3.1vw, 2.15rem);
-    line-height: 1.16;
+    font-size: clamp(1.875rem, 4.2vw, 3rem);
+    line-height: 1.1;
     font-weight: 600;
     letter-spacing: -0.014em;
     margin: 0 0 10px;
-    max-width: 30ch;
-    text-wrap: balance;
+    max-width: 34ch;
+    overflow-wrap: anywhere;
   }
 
   .chart-subtitle {
     font-size: 0.94rem;
     color: var(--cc-muted);
-    margin: 0 0 26px;
+    margin: 0 0 24px;
     max-width: 62ch;
   }
 
   .cc-stage {
     position: relative;
-    border-top: 2px solid var(--cc-ink);
-    padding-top: 16px;
+    margin: 0;
+    border-block: 1px solid var(--cc-grid);
+    padding-block: 18px;
+  }
+
+  .cc-plot { overflow-x: auto; }
+  .cc-scroll-hint { display: none; }
+
+  :where(button, summary, .cc-plot, .cc-table-scroll):focus-visible {
+    outline: 2px solid var(--cc-ink);
+    outline-offset: 3px;
   }
 
   .cc-chart {
     display: block;
     width: 100%;
     height: auto;
-    overflow: visible;
   }
 
   .cc-chart text {
-    font-family: var(--cc-mono-font);
     font-variant-numeric: tabular-nums;
-  }
-
-  .cc-chart .series-label {
-    font-family: var(--cc-display-font);
   }
 
   .cc-chart [data-tip] {
@@ -128,8 +152,8 @@
     transition: opacity 0.12s ease;
     background: var(--cc-ink);
     color: var(--cc-paper);
-    font-family: var(--cc-mono-font);
-    font-size: 11.5px;
+    font-family: var(--cc-body-font);
+    font-size: 0.8125rem;
     line-height: 1.5;
     padding: 7px 10px;
     border-radius: 3px;
@@ -141,20 +165,18 @@
   .cc-actions {
     display: flex;
     gap: 8px;
-    margin: 4px 0 0;
+    margin: 14px 0 0;
     justify-content: flex-end;
   }
 
   .cc-actions button {
-    font-family: var(--cc-mono-font);
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 600 0.8125rem var(--cc-body-font);
     color: var(--cc-ink);
     background: transparent;
     border: 1px solid var(--cc-grid);
-    border-radius: 2px;
-    padding: 6px 11px;
+    border-radius: 4px;
+    min-height: 44px;
+    padding: 7px 13px;
     cursor: pointer;
     transition: border-color 0.15s ease, background 0.15s ease;
   }
@@ -163,7 +185,6 @@
   .cc-actions button:focus-visible {
     border-color: var(--cc-ink);
     background: var(--cc-surface);
-    outline: none;
   }
 
   .cc-note {
@@ -176,10 +197,8 @@
   .chart-source {
     font-size: 0.76rem;
     color: var(--cc-muted);
-    margin: 22px 0 0;
-    padding-top: 10px;
-    border-top: 1px solid var(--cc-grid);
-    font-family: var(--cc-mono-font);
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .cc-footer {
@@ -187,26 +206,51 @@
     justify-content: space-between;
     gap: 16px;
     align-items: baseline;
+    flex-wrap: wrap;
+    margin-top: 18px;
   }
 
   .cc-verified {
-    font-family: var(--cc-mono-font);
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.75rem;
     color: var(--cc-muted);
-    white-space: nowrap;
   }
 
-  @media (max-width: 640px) {
-    body { padding: 26px 16px 36px; }
-    .chart-title { font-size: 1.34rem; }
-    .cc-verified { display: none; }
+  .cc-verified[data-status="failed"] { color: var(--cc-accent); }
+
+  .cc-data {
+    margin-top: 20px;
+    border-top: 1px solid var(--cc-grid);
+    font-size: 0.875rem;
+  }
+  .cc-data summary { cursor: pointer; padding: 12px 0; width: fit-content; }
+  .cc-table-scroll { overflow-x: auto; }
+  .cc-data table {
+    border-collapse: collapse;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+  }
+  .cc-data caption { padding: 0 0 8px; color: var(--cc-muted); text-align: start; }
+  .cc-data :is(th, td) { padding: 8px 14px; border-bottom: 1px solid var(--cc-grid); }
+  .cc-data th { background: var(--cc-surface); }
+
+  body[data-cc-preview] { padding: 24px clamp(16px, 4vw, 32px); }
+  body[data-cc-preview] .chart-title { font-size: clamp(1.5rem, 4vw, 2.1rem); }
+
+  @media screen and (max-width: 700px) {
+    .cc-chart { min-width: min(var(--cc-chart-width), 760px); }
+    .cc-scroll-hint { display: block; color: var(--cc-muted); font-size: 0.75rem; margin: 0 0 8px; }
+    .cc-footer { gap: 6px 16px; }
+  }
+
+  @media screen and (min-width: 540px) {
+    body[data-cc-preview] .cc-chart { min-width: 0; }
+    body[data-cc-preview] .cc-scroll-hint { display: none; }
   }
 
   @media print {
     body { padding: 0; }
-    .cc-actions { display: none; }
+    .cc-actions, .cc-data { display: none; }
     .cc-stage { break-inside: avoid; }
   }
 
@@ -222,8 +266,10 @@
   <h1 class="chart-title">Cohort D holds retention best all the way to renewal</h1>
   <p class="chart-subtitle">Retained share of each cohort at key milestones (%)</p>
 
-  <figure class="cc-stage" style="margin:0">
-    <svg class="cc-chart" viewBox="0 0 860 320" role="img" aria-label="Cohort D holds retention best all the way to renewal. Retained share of each cohort at key milestones (%)" xmlns="http://www.w3.org/2000/svg">
+  <figure class="cc-stage">
+    <p class="cc-scroll-hint" aria-hidden="true">Scroll to see the full chart</p>
+    <div class="cc-plot" role="region" aria-label="Chart plot" tabindex="0">
+      <svg class="cc-chart" viewBox="0 0 860 320" role="img" aria-label="Cohort D holds retention best all the way to renewal. Retained share of each cohort at key milestones (%)" aria-describedby="chart-description" xmlns="http://www.w3.org/2000/svg">
 <text x="107.95" y="117.58" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-ink)" text-anchor="end">Cohort A</text><rect x="120.95" y="96.8" width="138.41" height="33.64" fill="#C41E22" class="heat-cell"/><text x="190.16" y="117.58" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="#F6F3EC" text-anchor="middle">82</text><rect class="hit" x="120.95" y="96.80" width="138.41" height="33.64" fill="transparent" data-tip="Onboarding · Cohort A
 82"/><rect x="261.36" y="96.8" width="138.41" height="33.64" fill="#CB6361" class="heat-cell"/><text x="330.57" y="117.58" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="#1A1917" text-anchor="middle">74</text><rect class="hit" x="261.36" y="96.80" width="138.41" height="33.64" fill="transparent" data-tip="Week 1 · Cohort A
 74"/><rect x="401.77" y="96.8" width="138.41" height="33.64" fill="#D69692" class="heat-cell"/><text x="470.98" y="117.58" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="#1A1917" text-anchor="middle">61</text><rect class="hit" x="401.77" y="96.80" width="138.41" height="33.64" fill="transparent" data-tip="Week 4 · Cohort A
@@ -250,7 +296,9 @@
 41"/><rect x="542.18" y="239.36" width="138.41" height="33.64" fill="#ECD9D2" class="heat-cell"/><text x="611.39" y="260.14" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="#1A1917" text-anchor="middle">33</text><rect class="hit" x="542.18" y="239.36" width="138.41" height="33.64" fill="transparent" data-tip="Week 12 · Cohort E
 33"/><rect x="682.59" y="239.36" width="138.41" height="33.64" fill="#F0E4DD" class="heat-cell"/><text x="751.8" y="260.14" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="#1A1917" text-anchor="middle">27</text><rect class="hit" x="682.59" y="239.36" width="138.41" height="33.64" fill="transparent" data-tip="Renewal · Cohort E
 27"/><text x="190.16" y="83.8" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Onboarding</text><text x="330.57" y="83.8" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Week 1</text><text x="470.98" y="83.8" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Week 4</text><text x="611.39" y="83.8" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Week 12</text><text x="751.8" y="83.8" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Renewal</text>
-    </svg>
+      </svg>
+    </div>
+    <p id="chart-description" class="cc-sr-only">Cohort D holds retention best all the way to renewal. Retained share of each cohort at key milestones (%). This heatmap chart contains 5 data rows across 6 columns: category, Cohort A, Cohort B, Cohort C, Cohort D, Cohort E. Open the View chart data table for the complete values.</p>
     <div class="cc-tooltip" aria-hidden="true"></div>
   </figure>
 
@@ -262,8 +310,24 @@
 
   <div class="cc-footer">
     <p class="chart-source">Source: ChartCraft Sample Benchmark (2026)</p>
-    <span class="cc-verified">chartcraft · 4/4 gates</span>
+    <span class="cc-verified" data-status="passed">4/4 checks · source compared</span>
   </div>
+  <details class="cc-data">
+    <summary>View chart data</summary>
+    <div class="cc-table-scroll" role="region" aria-label="Scrollable data table" tabindex="0">
+      <table>
+        <caption>Cohort D holds retention best all the way to renewal</caption>
+        <thead><tr><th scope="col">category</th><th scope="col">Cohort A</th><th scope="col">Cohort B</th><th scope="col">Cohort C</th><th scope="col">Cohort D</th><th scope="col">Cohort E</th></tr></thead>
+        <tbody>
+<tr><td>Onboarding</td><td>82</td><td>64</td><td>48</td><td>71</td><td>55</td></tr>
+<tr><td>Week 1</td><td>74</td><td>58</td><td>42</td><td>66</td><td>49</td></tr>
+<tr><td>Week 4</td><td>61</td><td>47</td><td>35</td><td>58</td><td>41</td></tr>
+<tr><td>Week 12</td><td>48</td><td>39</td><td>28</td><td>51</td><td>33</td></tr>
+<tr><td>Renewal</td><td>39</td><td>33</td><td>22</td><td>44</td><td>27</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
 </main>
 
 <script type="application/json" id="chart-data">
@@ -310,6 +374,8 @@
   }
 ]
 </script>
+
+
 
 <script type="application/json" id="chart-layout">
 {
@@ -857,6 +923,29 @@
 }
 </script>
 
+<script type="application/json" id="chart-spec">
+{
+  "schema": 2,
+  "chart": "heatmap",
+  "theme": "economist",
+  "title": "Cohort D holds retention best all the way to renewal",
+  "subtitle": "Retained share of each cohort at key milestones (%)",
+  "source": "Source: ChartCraft Sample Benchmark (2026)",
+  "category": "category",
+  "series": [
+    "Cohort A",
+    "Cohort B",
+    "Cohort C",
+    "Cohort D",
+    "Cohort E"
+  ],
+  "annotations": [],
+  "width": 860,
+  "height": 320,
+  "transforms": []
+}
+</script>
+
 <script>
 
 (function () {
@@ -904,6 +993,7 @@
   /* ---------- tooltip ---------- */
   function initTooltip() {
     var stage = document.querySelector('.cc-stage');
+    var plot = document.querySelector('.cc-plot');
     var tip = document.querySelector('.cc-tooltip');
     if (!stage || !tip) return;
 
@@ -940,6 +1030,7 @@
         hideTimer = setTimeout(hide, 40);
       });
       mark.addEventListener('focus', function () { place(mark); });
+      mark.addEventListener('click', function () { place(mark); });
       mark.addEventListener('blur', hide);
       if (!mark.hasAttribute('tabindex')) mark.setAttribute('tabindex', '0');
       if (!mark.hasAttribute('aria-label')) {
@@ -948,6 +1039,7 @@
     });
 
     stage.addEventListener('mouseleave', hide);
+    if (plot) plot.addEventListener('scroll', hide, { passive: true });
   }
 
   /* ---------- svg export ---------- */

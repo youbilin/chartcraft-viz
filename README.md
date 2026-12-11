@@ -6,7 +6,7 @@ A publication-grade chart engine that an AI agent can drive — and a determinis
 four-gate verifier that proves the result before anyone puts it in a deck.
 
 ```bash
-chartcraft render data/adoption.csv --chart annotated-line --theme economist \
+chartcraft render data/agent-adoption.csv --chart annotated-line --theme economist \
   --title "Agent-written pull requests more than tripled since 2023" \
   --subtitle "Share of sampled pull requests drafted with coding agents (%), 2021–2026" \
   --source "Source: ChartCraft Sample Benchmark (2026)" \
@@ -15,7 +15,7 @@ chartcraft render data/adoption.csv --chart annotated-line --theme economist \
 
 ```text
 [PASS] data-fidelity 1.4ms
-       Verified 6 embedded record(s) against 12 source cell(s) and 14 rendered number(s).
+       Checked 6 embedded record(s) against 12 source cell(s) and matched the rebuilt SVG.
 [PASS] color-contrast 1.0ms
        WCAG AA contrast passed (ink 15.85:1) and 6 series stay ≥ ΔE 12 under CVD.
 [PASS] layout-overflow 0.5ms
@@ -52,8 +52,13 @@ pixels honest.
 ```bash
 git clone https://github.com/youbilin/chartcraft-viz
 cd chartcraft-viz
-node src/cli.ts --help          # Node >= 22.18, no install step, zero runtime deps
+npm ci
+npm pack
+npm install -g ./chartcraft-viz-0.2.0.tgz
+chartcraft --help
 ```
+
+Node.js 22.18 or newer is required. From the checkout, you can also run the CLI directly with `node src/cli.ts --help`. For the browser editor, run `npm ci` and `npm run build`, then serve `gallery/` over HTTP and open `studio.html`.
 
 Optional, only for PNG rasterising from the terminal:
 
@@ -68,7 +73,7 @@ Browsers export PNG from the generated HTML with no dependency at all.
 
 | Gate | Question it answers | Codes |
 | --- | --- | --- |
-| **01 Data fidelity** | Does every cell in `#chart-data` match the source, and is every number printed in the SVG derivable from it? | `VALUE_MISMATCH`, `ROW_COUNT_MISMATCH`, `UNVERIFIED_RENDERED_NUMBER` |
+| **01 Data fidelity** | Does `#chart-data` match the source or its declared transform output, and is every number printed in the SVG derivable from it? | `VALUE_MISMATCH`, `ROW_COUNT_MISMATCH`, `UNVERIFIED_RENDERED_NUMBER` |
 | **02 Colour & CVD** | Are ink/muted/accent at WCAG AA, and do all six series stay perceptually separate under deuteranopia, protanopia and tritanopia? | `WCAG_AA_CONTRAST_FAIL`, `CVD_SERIES_COLLISION`, `SERIES_NEAR_DUPLICATE` |
 | **03 Geometry** | Do real label bounding boxes collide, leave the viewBox, or does a bar hide a truncated baseline? | `LABEL_COLLISION`, `LABEL_OUT_OF_CANVAS`, `BAR_BASELINE_TRUNCATED` |
 | **04 Anti-slop** | Is there a takeaway title, a dated source, a disciplined palette, and none of 23 editorial anti-patterns? | `GENERIC_TITLE`, `DUAL_Y_AXIS`, `EXTERNAL_SCRIPT`, … |
@@ -88,17 +93,49 @@ use. It is a refinement, never a dependency — without a browser the suite stil
 runs, and the report says which mode it used.
 
 ```bash
-chartcraft verify out/chart.html --source data/adoption.csv --browser-check
+chartcraft verify out/adoption.html --source data/agent-adoption.csv --browser-check
 ```
 
-### How the fidelity gate avoids false confidence
+### What data fidelity covers
 
-`#chart-data` is compared cell by cell, then every numeric literal in every
-`<text>`/`<tspan>` node is checked against the set of numbers the data can
-legitimately produce: raw values, totals, means, min/max, consecutive deltas,
-growth rates, running totals, row/column counts, and largest-remainder share
-allocations. Anything outside that envelope — including a hand-typed percentage —
-fails with `UNVERIFIED_RENDERED_NUMBER`.
+With the source file, ChartCraft compares each embedded cell and rebuilds the SVG using the saved chart type, column mapping and render options. It compares the actual labels, geometry and tooltip values with that rebuild. Earlier ChartCraft files and third-party charts without a saved chart specification use a heuristic check of SVG numbers.
+
+Omitting the source runs a structure check and reports `sourceComparison: "not-provided"`. An explicitly specified file that cannot be read exits with code `2`. A chart that fails verification is written as a draft with a failure label. Use `--browser-check --json` to keep the full report on stdout as JSON.
+
+## Declarative specs and data transforms
+
+The CLI accepts a small JSON spec for repeatable, agent-friendly chart builds. A
+spec keeps the chart choice, column mapping, editorial copy and data pipeline in
+one reviewable file. `filter`, `sort` and `aggregate` run deterministically before
+chart inference. Transformed charts embed both the rendered rows and the original
+source rows, so `verify` can check the source and rebuild the transformed result.
+
+```json
+{
+  "schema": 1,
+  "data": "../data/weekly-series.csv",
+  "chart": "annotated-line",
+  "theme": "economist",
+  "category": "week",
+  "series": ["value"],
+  "title": "The weekly series accelerates after launch",
+  "subtitle": "Weekly value, filtered and sorted before rendering",
+  "source": "Source: Internal weekly series (2026)",
+  "transforms": [
+    { "type": "filter", "column": "value", "operator": "gte", "value": 10 },
+    { "type": "sort", "column": "value", "order": "asc" }
+  ]
+}
+```
+
+```bash
+chartcraft render-spec specs/weekly.json --out out/weekly.html
+chartcraft verify out/weekly.html --source data/weekly-series.csv
+```
+
+See [docs/SPEC.md](docs/SPEC.md) for the supported operators and aggregate
+semantics.
+
 
 ## 12 chart types
 
@@ -149,6 +186,7 @@ One self-contained `.html` file per chart:
 
 ```bash
 chartcraft render <data.csv|.json> --chart <kind> [--theme nyt] [--out file.html]
+chartcraft render-spec <chartcraft.spec.json> [--out file.html] [--browser-check]
 chartcraft verify <chart.html> [--source data.csv] [--browser-check] [--json]
 chartcraft export <chart.html> [--svg|--png] [--out path] [--scale 2]
 chartcraft onboard <url> [--out brand-theme.json]
@@ -169,10 +207,10 @@ skill and the agent gets both the editorial rules and the verifier loop.
 ## Development
 
 ```bash
-npm test                 # 53 tests: gates, colour science, data, render, perf
+npm test                 # gates, colour science, data, render, perf
 node scripts/build-gallery.ts   # renders + verifies all 24 cases, fails on any gate
 node scripts/build-compare.ts   # builds before/after and asserts one fails, one passes
-node scripts/build-site.ts      # regenerates the static gallery page
+npm run site                    # builds the static gallery and browser editor
 npm run build                   # all three, in order
 npx tsc --noEmit         # types only, no build output
 ```
@@ -180,10 +218,10 @@ npx tsc --noEmit         # types only, no build output
 Layout:
 
 ```text
-src/core/        colour science, CSV/JSON ingestion, themes, palette, scales
+src/core/        colour science, CSV/JSON ingestion, transforms, themes, palette, scales
 src/gates/       the four deterministic gates
 src/charts/      the 12 templates
-src/render/      scene graph, layout manifest, document assembler, client runtime
+src/render/      scene graph, layout manifest, document assembler, spec parser, client runtime
 src/export/      variable-freezing SVG export, optional PNG rasterisers
 src/onboard/     brand palette extraction with WCAG repair
 skills/          SKILL.md router + 13 references

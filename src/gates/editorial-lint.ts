@@ -422,7 +422,7 @@ const RULES: Rule[] = [
   {
     code: 'HTML_SIZE_BUDGET',
     test: ({ html }) => {
-      const bytes = Buffer.byteLength(html, 'utf8');
+      const bytes = new TextEncoder().encode(html).byteLength;
       if (bytes <= 400 * 1024) return null;
       return {
         code: 'HTML_OVER_BUDGET',

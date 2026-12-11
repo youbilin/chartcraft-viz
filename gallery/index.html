@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>ChartCraft — editorial charts your agent can prove</title>
+<title>ChartCraft — editorial charts with source verification</title>
 <meta name="description" content="ChartCraft turns a CSV into a publication-grade single-file HTML chart, then proves it with four deterministic gates: data fidelity, WCAG AA plus colour-blind separation, geometry, and anti-slop." />
 <meta name="page-type" content="software" />
 <meta name="site-kind" content="software" />
 <meta name="generator" content="chartcraft-viz" />
 <meta name="color-scheme" content="light" />
 <meta property="og:title" content="ChartCraft — the 4/4 gate receipt for AI-made charts" />
-<meta property="og:description" content="12 publication chart types, 4 themes, zero build step, zero fabricated numbers." />
+<meta property="og:description" content="Create publication-ready charts from CSV and check their values against the source." />
 <meta property="og:type" content="website" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F6F3EC'/%3E%3Crect x='6' y='7' width='20' height='3' fill='%23C41E22'/%3E%3Crect x='6' y='14' width='14' height='3' fill='%231A1917'/%3E%3Crect x='6' y='21' width='8' height='3' fill='%231A1917'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="gallery.css" />
@@ -21,38 +21,37 @@
     <a class="brand" href="#top">
       <span class="brand__mark" aria-hidden="true"></span>
       ChartCraft
-      <span class="brand__tag">4 gates</span>
     </a>
     <nav aria-label="Sections">
-      <a href="#gates">Gates</a>
-      <a href="#compare">Before / After</a>
       <a href="#gallery">Gallery</a>
-      <a href="#themes">Themes</a>
-      <a href="#run">Run it</a>
+      <a href="#compare">Before / after</a>
+      <a href="#run">CLI</a>
+      <a class="nav__studio" href="studio.html">Make a chart</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
   <section class="hero">
-    <div class="wrap">
-      <p class="hero__kicker">Editorial data-viz · deterministic verification</p>
-      <h1>Stop shipping charts with numbers nobody checked.</h1>
-      <p class="hero__lede">
-        ChartCraft converts a CSV into a <strong>single-file, offline, interactive HTML chart</strong> drawn to
-        Economist-grade typography — then runs <strong>four deterministic gates</strong> that prove the numbers are
-        untouched, the text is legible, the labels do not collide, and the design is not AI slop.
-      </p>
-      <div class="hero__actions">
-        <a class="btn" href="#gallery">See the 24 live charts</a>
-        <a class="btn btn--ghost" href="https://github.com/youbilin/chartcraft-viz" target="_blank" rel="noopener">Source on GitHub ↗</a>
+    <div class="wrap hero__grid">
+      <div class="hero__content">
+        <h1>Charts you can check against the source.</h1>
+        <p class="hero__lede">Turn a CSV into an editorial chart. Verify its numbers, colour, layout and sourcing, then share it as a single offline file.</p>
+        <div class="hero__actions">
+          <a class="btn" href="studio.html">Make a chart</a>
+          <a class="btn btn--ghost" href="#gallery">Explore the gallery</a>
+        </div>
       </div>
-      <div class="hero__stats">
-        <div class="stat"><span class="stat__value">12</span><span class="stat__label">Chart types</span></div>
-        <div class="stat"><span class="stat__value">4</span><span class="stat__label">Audited themes</span></div>
-        <div class="stat"><span class="stat__value">4</span><span class="stat__label">Deterministic gates</span></div>
-        <div class="stat"><span class="stat__value">&lt;200<span style="font-size:0.7em">ms</span></span><span class="stat__label">Verify budget</span></div>
-      </div>
+      <figure class="hero__figure">
+        <figcaption>
+          <span>From the example gallery</span>
+          <strong>Agent-written pull requests more than tripled since 2023</strong>
+        </figcaption>
+        <div class="card__frame hero__frame">
+          <iframe src="charts/annotated-line.html" title="Agent-written pull requests more than tripled since 2023" scrolling="no"></iframe>
+        </div>
+        <a href="charts/annotated-line.html">Open chart and data</a>
+      </figure>
     </div>
   </section>
 
@@ -60,26 +59,24 @@
     <div class="wrap">
       <div class="section__head">
         <div>
-          <span class="section__eyebrow">The receipt</span>
-          <h2>A green receipt instead of a prompt that hopes.</h2>
+          <h2>Read the verification report</h2>
         </div>
         <p class="section__note">
-          Every chart this project produces ends with the same line. It is printed by code, not by the model —
-          which is exactly why it can be trusted in a research note or a fundraising deck.
+          The report shows what was checked and where to make a correction. Finished ChartCraft charts record whether the source data was compared.
         </p>
       </div>
       <pre class="receipt"><span class="dim">$</span> chartcraft verify out/adoption.html --source data/agent-adoption.csv
 
-<span class="ok">[PASS]</span> data-fidelity    <span class="dim">1.4ms</span>
-       Verified 6 embedded record(s) against 12 source cell(s) and 14 rendered number(s).
-<span class="ok">[PASS]</span> color-contrast   <span class="dim">1.0ms</span>
+<span class="ok">[PASS]</span> data-fidelity
+       Checked 6 embedded record(s) against 12 source cell(s) and matched the rebuilt SVG.
+<span class="ok">[PASS]</span> color-contrast
        WCAG AA contrast passed (ink 15.85:1) and 6 series stay ≥ ΔE 12 under CVD.
-<span class="ok">[PASS]</span> layout-overflow  <span class="dim">0.5ms</span>
-       Geometry verified: 15 label box(es), 0 collision(s), nothing outside the 860×430 canvas.
-<span class="ok">[PASS]</span> editorial-lint   <span class="dim">2.8ms</span>
+<span class="ok">[PASS]</span> layout-overflow
+       Geometry verified: 13 label box(es), 0 collision(s), nothing outside the 860×430 canvas.
+<span class="ok">[PASS]</span> editorial-lint
        All 23 editorial rules passed (title, provenance, palette discipline, zero slop).
 
-<span class="ok">4/4 editorial checks passed</span> <span class="dim">(6.5ms, chartcraft v0.2.0)</span></pre>
+<span class="ok">4/4 editorial checks passed</span> <span class="dim">(7.94ms, chartcraft v0.2.0)</span></pre>
     </div>
   </section>
 
@@ -88,7 +85,7 @@
       <div class="section__head">
         <div>
           <span class="section__eyebrow">Before / after</span>
-          <h2>The same rows. Both charts are honestly drawn from them.</h2>
+          <h2>The same data, two verification results</h2>
         </div>
         <p class="section__note">
           The left chart is what a bare prompt produces: a placeholder headline, a rainbow ramp on
@@ -112,7 +109,7 @@
           </div>
           <figcaption class="compare__cap">
             <span class="compare__verdict compare__verdict--good">4/4 gates</span>
-            <span class="compare__codes">every number traceable to the source</span>
+            <span class="compare__codes">embedded data and SVG checked against the source</span>
           </figcaption>
         </figure>
       </div>
@@ -199,7 +196,7 @@
           <h3>Agent-written pull requests more than tripled since 2023</h3>
           <p class="card__intent">Show a trajectory over time and call out the inflection points that matter.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 12.9ms</span>
+            <span class="pass">4/4 gates · 7.9ms</span>
             <span class="card__links">
               <a href="charts/annotated-line.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/agent-adoption.csv" target="_blank" rel="noopener">Data</a>
@@ -222,7 +219,7 @@
           <h3>Adoption has climbed every single year since 2021</h3>
           <p class="card__intent">Rank categories by magnitude when the order itself is the story.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 6.5ms</span>
+            <span class="pass">4/4 gates · 3.9ms</span>
             <span class="card__links">
               <a href="charts/ranked-bar.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/agent-adoption.csv" target="_blank" rel="noopener">Data</a>
@@ -245,7 +242,7 @@
           <h3>Every region roughly doubled, so the ranking never changed</h3>
           <p class="card__intent">Compare two states of the same categories without exaggerating small gaps.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 3.9ms</span>
+            <span class="pass">4/4 gates · 1.5ms</span>
             <span class="card__links">
               <a href="charts/dumbbell.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/regional-adoption.csv" target="_blank" rel="noopener">Data</a>
@@ -268,7 +265,7 @@
           <h3>Asia-Pacific gained the most, Latin America still trails</h3>
           <p class="card__intent">Show which categories gained or lost between exactly two points in time.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 4.0ms</span>
+            <span class="pass">4/4 gates · 1.8ms</span>
             <span class="card__links">
               <a href="charts/slope.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/regional-adoption.csv" target="_blank" rel="noopener">Data</a>
@@ -291,7 +288,7 @@
           <h3>Net new MRR landed at 7,740 after churn and refunds</h3>
           <p class="card__intent">Decompose how individual gains and losses bridge an opening to a closing total.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 2.4ms</span>
+            <span class="pass">4/4 gates · 1.9ms</span>
             <span class="card__links">
               <a href="charts/waterfall.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/mrr-bridge.csv" target="_blank" rel="noopener">Data</a>
@@ -314,7 +311,7 @@
           <h3>Small teams drove growth while enterprise accounts shrank</h3>
           <p class="card__intent">Show positive and negative contributions around a meaningful zero.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 2.9ms</span>
+            <span class="pass">4/4 gates · 1.2ms</span>
             <span class="card__links">
               <a href="charts/diverging-bar.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/segment-net-change.csv" target="_blank" rel="noopener">Data</a>
@@ -337,7 +334,7 @@
           <h3>Review time doubles from solo projects to enterprise repos</h3>
           <p class="card__intent">Show a full distribution per category without losing individual observations.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 4.0ms</span>
+            <span class="pass">4/4 gates · 2.3ms</span>
             <span class="card__links">
               <a href="charts/beeswarm.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/review-times.csv" target="_blank" rel="noopener">Data</a>
@@ -360,7 +357,7 @@
           <h3>All three regions followed the same S-curve, weeks apart</h3>
           <p class="card__intent">Compare the shape of many series side by side on one shared scale.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 5.5ms</span>
+            <span class="pass">4/4 gates · 1.5ms</span>
             <span class="card__links">
               <a href="charts/small-multiples.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/weekly-series.csv" target="_blank" rel="noopener">Data</a>
@@ -383,7 +380,7 @@
           <h3>Seats closed 82% of the gap to quota while capacity sat idle</h3>
           <p class="card__intent">Track actual performance against a target on a compact horizontal track.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 3.6ms</span>
+            <span class="pass">4/4 gates · 1.4ms</span>
             <span class="card__links">
               <a href="charts/bullet.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/quota.csv" target="_blank" rel="noopener">Data</a>
@@ -406,7 +403,7 @@
           <h3>Cohort D holds retention best all the way to renewal</h3>
           <p class="card__intent">Reveal intensity patterns across two categorical dimensions at once.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 7.2ms</span>
+            <span class="pass">4/4 gates · 2.3ms</span>
             <span class="card__links">
               <a href="charts/heatmap.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/cohort-retention.csv" target="_blank" rel="noopener">Data</a>
@@ -429,7 +426,7 @@
           <h3>North America and Asia-Pacific ended above 30%, Europe just short</h3>
           <p class="card__intent">Lead a report with headline numbers, each carrying its own trend sparkline.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 6.0ms</span>
+            <span class="pass">4/4 gates · 3.4ms</span>
             <span class="card__links">
               <a href="charts/kpi-card.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/weekly-series.csv" target="_blank" rel="noopener">Data</a>
@@ -452,7 +449,7 @@
           <h3>Agent-assisted work now dominates the sampled workflow mix</h3>
           <p class="card__intent">Deliver exact values with editorial formatting when precision beats shape.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 1.4ms</span>
+            <span class="pass">4/4 gates · 1.2ms</span>
             <span class="card__links">
               <a href="charts/data-table.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/workflow-mix.csv" target="_blank" rel="noopener">Data</a>
@@ -475,7 +472,7 @@
           <h3>Six years of adoption, one accelerating curve</h3>
           <p class="card__intent">Show a trajectory over time and call out the inflection points that matter.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 2.5ms</span>
+            <span class="pass">4/4 gates · 2.4ms</span>
             <span class="card__links">
               <a href="charts/annotated-line-noir.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/agent-adoption.csv" target="_blank" rel="noopener">Data</a>
@@ -498,7 +495,7 @@
           <h3>Two segments produced more growth than the other four combined</h3>
           <p class="card__intent">Rank categories by magnitude when the order itself is the story.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 1.8ms</span>
+            <span class="pass">4/4 gates · 1.7ms</span>
             <span class="card__links">
               <a href="charts/ranked-bar-economist.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/segment-net-change.csv" target="_blank" rel="noopener">Data</a>
@@ -521,7 +518,7 @@
           <h3>The leader doubled, and so did everyone behind it</h3>
           <p class="card__intent">Compare two states of the same categories without exaggerating small gaps.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 2.8ms</span>
+            <span class="pass">4/4 gates · 2.1ms</span>
             <span class="card__links">
               <a href="charts/dumbbell-nyt.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/regional-adoption.csv" target="_blank" rel="noopener">Data</a>
@@ -544,7 +541,7 @@
           <h3>No region changed rank: everyone moved, the order held</h3>
           <p class="card__intent">Show which categories gained or lost between exactly two points in time.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 2.4ms</span>
+            <span class="pass">4/4 gates · 1.8ms</span>
             <span class="card__links">
               <a href="charts/slope-economist.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/regional-adoption.csv" target="_blank" rel="noopener">Data</a>
@@ -567,7 +564,7 @@
           <h3>Churn and refunds removed 3,135 from gross additions</h3>
           <p class="card__intent">Decompose how individual gains and losses bridge an opening to a closing total.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 1.7ms</span>
+            <span class="pass">4/4 gates · 2.3ms</span>
             <span class="card__links">
               <a href="charts/waterfall-noir.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/mrr-bridge.csv" target="_blank" rel="noopener">Data</a>
@@ -590,7 +587,7 @@
           <h3>Enterprise and non-profit were the only segments to shrink</h3>
           <p class="card__intent">Show positive and negative contributions around a meaningful zero.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 1.9ms</span>
+            <span class="pass">4/4 gates · 1.8ms</span>
             <span class="card__links">
               <a href="charts/diverging-bar-nyt.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/segment-net-change.csv" target="_blank" rel="noopener">Data</a>
@@ -613,7 +610,7 @@
           <h3>Enterprise review times start where solo projects end</h3>
           <p class="card__intent">Show a full distribution per category without losing individual observations.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 3.0ms</span>
+            <span class="pass">4/4 gates · 2.0ms</span>
             <span class="card__links">
               <a href="charts/beeswarm-economist.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/review-times.csv" target="_blank" rel="noopener">Data</a>
@@ -636,7 +633,7 @@
           <h3>Three regions, one shape, nine weeks</h3>
           <p class="card__intent">Compare the shape of many series side by side on one shared scale.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 5.4ms</span>
+            <span class="pass">4/4 gates · 1.1ms</span>
             <span class="card__links">
               <a href="charts/small-multiples-noir.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/weekly-series.csv" target="_blank" rel="noopener">Data</a>
@@ -659,7 +656,7 @@
           <h3>Quota was met in Q3 and missed in every other quarter</h3>
           <p class="card__intent">Track actual performance against a target on a compact horizontal track.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 2.7ms</span>
+            <span class="pass">4/4 gates · 1.6ms</span>
             <span class="card__links">
               <a href="charts/bullet-nyt.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/quota.csv" target="_blank" rel="noopener">Data</a>
@@ -682,7 +679,7 @@
           <h3>Retention decays in every cohort, but not at the same rate</h3>
           <p class="card__intent">Reveal intensity patterns across two categorical dimensions at once.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 8.2ms</span>
+            <span class="pass">4/4 gates · 2.5ms</span>
             <span class="card__links">
               <a href="charts/heatmap-noir.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/cohort-retention.csv" target="_blank" rel="noopener">Data</a>
@@ -705,7 +702,7 @@
           <h3>All three regions at least doubled their agent share in nine weeks</h3>
           <p class="card__intent">Lead a report with headline numbers, each carrying its own trend sparkline.</p>
           <div class="card__foot">
-            <span class="pass">4/4 gates · 4.1ms</span>
+            <span class="pass">4/4 gates · 3.0ms</span>
             <span class="card__links">
               <a href="charts/kpi-card-nyt.html" target="_blank" rel="noopener">Open chart ↗</a>
               <a href="data/weekly-series.csv" target="_blank" rel="noopener">Data</a>
@@ -781,19 +778,17 @@
     <div class="wrap">
       <div class="section__head">
         <div>
-          <span class="section__eyebrow">Workflow</span>
-          <h2>From CSV to a verified artifact in four commands.</h2>
+          <h2>Use ChartCraft from your terminal</h2>
         </div>
         <p class="section__note">
-          Node 22.18+ runs the TypeScript directly. No install step, no bundler, no chromium required for the
-          verification path.
+          Run the same checks in your project, agent workflow or CI. The default checks run locally with no browser required.
         </p>
       </div>
       <div class="steps">
         <div class="step">
           <span class="step__n">01</span>
           <h3>Point it at the data</h3>
-          <p><code>chartcraft render data/adoption.csv --chart annotated-line</code> — the category and value columns are inferred, and can be pinned with <code>--category</code> / <code>--series</code>.</p>
+          <p><code>chartcraft render data/agent-adoption.csv --chart annotated-line</code> — the category and value columns are inferred, and can be pinned with <code>--category</code> / <code>--series</code>.</p>
         </div>
         <div class="step">
           <span class="step__n">02</span>
@@ -803,7 +798,7 @@
         <div class="step">
           <span class="step__n">03</span>
           <h3>Verify, do not eyeball</h3>
-          <p><code>chartcraft verify out/chart.html --source data/adoption.csv</code> prints the per-gate report. Exit code 1 on any failure, so CI can gate a PR.</p>
+          <p><code>chartcraft verify out/adoption.html --source data/agent-adoption.csv</code> prints the per-gate report. A failed check exits with code 1.</p>
         </div>
         <div class="step">
           <span class="step__n">04</span>
@@ -817,7 +812,7 @@
 
 <footer>
   <div class="wrap footer__inner">
-    <span>ChartCraft v0.2.0 · 24 charts · 24/24 verified · built 2026-12-07</span>
+    <span>ChartCraft v0.2.0 · 24 charts · 24/24 verified · built 2026-12-11</span>
     <span><a href="https://github.com/youbilin/chartcraft-viz" target="_blank" rel="noopener">GitHub</a> · MIT licensed · zero telemetry</span>
   </div>
 </footer>
@@ -889,7 +884,7 @@
         return;
       }
 
-      ['chart-kicker', 'chart-title', 'chart-subtitle', 'cc-actions', 'cc-note'].forEach(function (name) {
+      ['chart-kicker', 'chart-title', 'chart-subtitle', 'cc-actions', 'cc-note', 'cc-data'].forEach(function (name) {
         var nodes = doc.querySelectorAll('.' + name);
         Array.prototype.forEach.call(nodes, function (node) { node.style.display = 'none'; });
       });

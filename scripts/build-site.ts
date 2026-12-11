@@ -6,8 +6,9 @@
  * artifact — interactive tooltips and all — not a screenshot.
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { VERSION } from '../src/verification.ts';
 
 interface Gate {
   gate: string;
@@ -45,6 +46,17 @@ interface Manifest {
 
 const manifest = JSON.parse(readFileSync(resolve('gallery/manifest.json'), 'utf8')) as Manifest;
 
+const studioModules = resolve('gallery/dist');
+mkdirSync(studioModules, { recursive: true });
+for (const directory of ['charts', 'core', 'gates', 'render', 'web']) {
+  cpSync(resolve('dist', directory), resolve(studioModules, directory), {
+    recursive: true,
+    filter: (path) => !path.endsWith('pixel-layout.js'),
+  });
+}
+copyFileSync(resolve('dist/verification.js'), resolve(studioModules, 'verification.js'));
+copyFileSync(resolve('data/agent-adoption.csv'), resolve(studioModules, 'sample.csv'));
+
 interface CompareSummary {
   dataset: string;
   before: { passed: boolean; passedCount: number; totalGates: number; codes: string[] };
@@ -75,6 +87,12 @@ const FAMILY_LABEL: Record<string, string> = {
 
 const escape = (input: string): string =>
   input.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const example = manifest.charts.find((entry) => entry.id === 'annotated-line');
+if (!example) throw new Error('The gallery manifest is missing the annotated-line example.');
+const receipt = example.gates
+  .map((gate) => `<span class="ok">[${escape(gate.status.toUpperCase())}]</span> ${escape(gate.gate)}\n       ${escape(gate.summary)}`)
+  .join('\n');
 
 const families = [...new Set(manifest.charts.map((entry) => entry.family))];
 const modes = [...new Set(manifest.themes.map((theme) => theme.mode))];
@@ -136,14 +154,14 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>ChartCraft — editorial charts your agent can prove</title>
+<title>ChartCraft — editorial charts with source verification</title>
 <meta name="description" content="ChartCraft turns a CSV into a publication-grade single-file HTML chart, then proves it with four deterministic gates: data fidelity, WCAG AA plus colour-blind separation, geometry, and anti-slop." />
 <meta name="page-type" content="software" />
 <meta name="site-kind" content="software" />
 <meta name="generator" content="chartcraft-viz" />
 <meta name="color-scheme" content="light" />
 <meta property="og:title" content="ChartCraft — the 4/4 gate receipt for AI-made charts" />
-<meta property="og:description" content="12 publication chart types, 4 themes, zero build step, zero fabricated numbers." />
+<meta property="og:description" content="Create publication-ready charts from CSV and check their values against the source." />
 <meta property="og:type" content="website" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F6F3EC'/%3E%3Crect x='6' y='7' width='20' height='3' fill='%23C41E22'/%3E%3Crect x='6' y='14' width='14' height='3' fill='%231A1917'/%3E%3Crect x='6' y='21' width='8' height='3' fill='%231A1917'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="gallery.css" />
@@ -154,38 +172,37 @@ const html = `<!DOCTYPE html>
     <a class="brand" href="#top">
       <span class="brand__mark" aria-hidden="true"></span>
       ChartCraft
-      <span class="brand__tag">4 gates</span>
     </a>
     <nav aria-label="Sections">
-      <a href="#gates">Gates</a>
-      <a href="#compare">Before / After</a>
       <a href="#gallery">Gallery</a>
-      <a href="#themes">Themes</a>
-      <a href="#run">Run it</a>
+      <a href="#compare">Before / after</a>
+      <a href="#run">CLI</a>
+      <a class="nav__studio" href="studio.html">Make a chart</a>
     </nav>
   </div>
 </header>
 
 <main id="top">
   <section class="hero">
-    <div class="wrap">
-      <p class="hero__kicker">Editorial data-viz · deterministic verification</p>
-      <h1>Stop shipping charts with numbers nobody checked.</h1>
-      <p class="hero__lede">
-        ChartCraft converts a CSV into a <strong>single-file, offline, interactive HTML chart</strong> drawn to
-        Economist-grade typography — then runs <strong>four deterministic gates</strong> that prove the numbers are
-        untouched, the text is legible, the labels do not collide, and the design is not AI slop.
-      </p>
-      <div class="hero__actions">
-        <a class="btn" href="#gallery">See the 24 live charts</a>
-        <a class="btn btn--ghost" href="https://github.com/youbilin/chartcraft-viz" target="_blank" rel="noopener">Source on GitHub ↗</a>
+    <div class="wrap hero__grid">
+      <div class="hero__content">
+        <h1>Charts you can check against the source.</h1>
+        <p class="hero__lede">Turn a CSV into an editorial chart. Verify its numbers, colour, layout and sourcing, then share it as a single offline file.</p>
+        <div class="hero__actions">
+          <a class="btn" href="studio.html">Make a chart</a>
+          <a class="btn btn--ghost" href="#gallery">Explore the gallery</a>
+        </div>
       </div>
-      <div class="hero__stats">
-        <div class="stat"><span class="stat__value">12</span><span class="stat__label">Chart types</span></div>
-        <div class="stat"><span class="stat__value">${manifest.themes.length}</span><span class="stat__label">Audited themes</span></div>
-        <div class="stat"><span class="stat__value">4</span><span class="stat__label">Deterministic gates</span></div>
-        <div class="stat"><span class="stat__value">&lt;200<span style="font-size:0.7em">ms</span></span><span class="stat__label">Verify budget</span></div>
-      </div>
+      <figure class="hero__figure">
+        <figcaption>
+          <span>From the example gallery</span>
+          <strong>${escape(example.title)}</strong>
+        </figcaption>
+        <div class="card__frame hero__frame">
+          <iframe src="${escape(example.file)}" title="${escape(example.title)}" scrolling="no"></iframe>
+        </div>
+        <a href="${escape(example.file)}">Open chart and data</a>
+      </figure>
     </div>
   </section>
 
@@ -193,26 +210,17 @@ const html = `<!DOCTYPE html>
     <div class="wrap">
       <div class="section__head">
         <div>
-          <span class="section__eyebrow">The receipt</span>
-          <h2>A green receipt instead of a prompt that hopes.</h2>
+          <h2>Read the verification report</h2>
         </div>
         <p class="section__note">
-          Every chart this project produces ends with the same line. It is printed by code, not by the model —
-          which is exactly why it can be trusted in a research note or a fundraising deck.
+          The report shows what was checked and where to make a correction. Finished ChartCraft charts record whether the source data was compared.
         </p>
       </div>
       <pre class="receipt"><span class="dim">$</span> chartcraft verify out/adoption.html --source data/agent-adoption.csv
 
-<span class="ok">[PASS]</span> data-fidelity    <span class="dim">1.4ms</span>
-       Verified 6 embedded record(s) against 12 source cell(s) and 14 rendered number(s).
-<span class="ok">[PASS]</span> color-contrast   <span class="dim">1.0ms</span>
-       WCAG AA contrast passed (ink 15.85:1) and 6 series stay ≥ ΔE 12 under CVD.
-<span class="ok">[PASS]</span> layout-overflow  <span class="dim">0.5ms</span>
-       Geometry verified: 15 label box(es), 0 collision(s), nothing outside the 860×430 canvas.
-<span class="ok">[PASS]</span> editorial-lint   <span class="dim">2.8ms</span>
-       All 23 editorial rules passed (title, provenance, palette discipline, zero slop).
+${receipt}
 
-<span class="ok">4/4 editorial checks passed</span> <span class="dim">(6.5ms, chartcraft v0.2.0)</span></pre>
+<span class="ok">${example.passedCount}/${example.totalGates} editorial checks passed</span> <span class="dim">(${example.durationMs}ms, chartcraft v${VERSION})</span></pre>
     </div>
   </section>
 
@@ -221,7 +229,7 @@ ${compare ? `  <section class="section" id="compare">
       <div class="section__head">
         <div>
           <span class="section__eyebrow">Before / after</span>
-          <h2>The same rows. Both charts are honestly drawn from them.</h2>
+          <h2>The same data, two verification results</h2>
         </div>
         <p class="section__note">
           The left chart is what a bare prompt produces: a placeholder headline, a rainbow ramp on
@@ -245,7 +253,7 @@ ${compare ? `  <section class="section" id="compare">
           </div>
           <figcaption class="compare__cap">
             <span class="compare__verdict compare__verdict--good">${compare.after.passedCount}/${compare.after.totalGates} gates</span>
-            <span class="compare__codes">every number traceable to the source</span>
+            <span class="compare__codes">embedded data and SVG checked against the source</span>
           </figcaption>
         </figure>
       </div>
@@ -336,19 +344,17 @@ ${themeCards}
     <div class="wrap">
       <div class="section__head">
         <div>
-          <span class="section__eyebrow">Workflow</span>
-          <h2>From CSV to a verified artifact in four commands.</h2>
+          <h2>Use ChartCraft from your terminal</h2>
         </div>
         <p class="section__note">
-          Node 22.18+ runs the TypeScript directly. No install step, no bundler, no chromium required for the
-          verification path.
+          Run the same checks in your project, agent workflow or CI. The default checks run locally with no browser required.
         </p>
       </div>
       <div class="steps">
         <div class="step">
           <span class="step__n">01</span>
           <h3>Point it at the data</h3>
-          <p><code>chartcraft render data/adoption.csv --chart annotated-line</code> — the category and value columns are inferred, and can be pinned with <code>--category</code> / <code>--series</code>.</p>
+          <p><code>chartcraft render data/agent-adoption.csv --chart annotated-line</code> — the category and value columns are inferred, and can be pinned with <code>--category</code> / <code>--series</code>.</p>
         </div>
         <div class="step">
           <span class="step__n">02</span>
@@ -358,7 +364,7 @@ ${themeCards}
         <div class="step">
           <span class="step__n">03</span>
           <h3>Verify, do not eyeball</h3>
-          <p><code>chartcraft verify out/chart.html --source data/adoption.csv</code> prints the per-gate report. Exit code 1 on any failure, so CI can gate a PR.</p>
+          <p><code>chartcraft verify out/adoption.html --source data/agent-adoption.csv</code> prints the per-gate report. A failed check exits with code 1.</p>
         </div>
         <div class="step">
           <span class="step__n">04</span>
@@ -444,7 +450,7 @@ ${themeCards}
         return;
       }
 
-      ['chart-kicker', 'chart-title', 'chart-subtitle', 'cc-actions', 'cc-note'].forEach(function (name) {
+      ['chart-kicker', 'chart-title', 'chart-subtitle', 'cc-actions', 'cc-note', 'cc-data'].forEach(function (name) {
         var nodes = doc.querySelectorAll('.' + name);
         Array.prototype.forEach.call(nodes, function (node) { node.style.display = 'none'; });
       });

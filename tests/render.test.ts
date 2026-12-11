@@ -79,6 +79,8 @@ test('generated documents carry all four required structures', () => {
   assert.match(html, /class="chart-title"/);
   assert.match(html, /class="chart-source"/);
   assert.match(html, /class="chart-subtitle"/);
+  assert.match(html, /aria-describedby="chart-description"/);
+  assert.match(html, /id="chart-description" class="cc-sr-only"/);
   assert.ok(extractSvgRoot(html)?.viewBox, 'svg must declare viewBox');
   // Zero external requests.
   assert.doesNotMatch(html, /<script[^>]*\bsrc=/i);

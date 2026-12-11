@@ -66,11 +66,10 @@ test('the pixel pass fails a chart whose labels really overlap', async (t) => {
     return;
   }
 
-  const estimateOnly = verifyChart({ file: 'x.html', html: overlappingHtml(), sourceData: DATA });
+  const estimateOnly = verifyChart({ file: 'x.html', html: overlappingHtml() });
   const withPixels = await verifyChartAsync({
     file: 'x.html',
     html: overlappingHtml(),
-    sourceData: DATA,
     browserCheck: true,
   });
 

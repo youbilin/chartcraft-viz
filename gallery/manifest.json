@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T11:48:47.717Z",
+  "generatedAt": "2026-12-11T21:57:11.869Z",
   "total": 24,
   "passed": 24,
   "themes": [
@@ -42,12 +42,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 7.53,
+      "durationMs": 7.94,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 13 rendered number(s)."
+          "summary": "Checked 6 embedded record(s) against 12 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -83,12 +83,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 4,
+      "durationMs": 3.92,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 22 rendered number(s)."
+          "summary": "Checked 6 embedded record(s) against 12 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -124,12 +124,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.43,
+      "durationMs": 1.51,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 5 embedded record(s) against 15 source cell(s) and 12 rendered number(s)."
+          "summary": "Checked 5 embedded record(s) against 15 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -165,12 +165,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.91,
+      "durationMs": 1.78,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 5 embedded record(s) against 15 source cell(s) and 11 rendered number(s)."
+          "summary": "Checked 5 embedded record(s) against 15 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -206,12 +206,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.27,
+      "durationMs": 1.86,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 11 rendered number(s)."
+          "summary": "Checked 6 embedded record(s) against 12 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -247,12 +247,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.18,
+      "durationMs": 1.24,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 12 rendered number(s)."
+          "summary": "Checked 6 embedded record(s) against 12 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -288,12 +288,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.14,
+      "durationMs": 2.25,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 32 embedded record(s) against 64 source cell(s) and 6 rendered number(s)."
+          "summary": "Checked 32 embedded record(s) against 64 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -329,12 +329,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.92,
+      "durationMs": 1.53,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 9 embedded record(s) against 36 source cell(s) and 8 rendered number(s)."
+          "summary": "Checked 9 embedded record(s) against 36 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -370,12 +370,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.05,
+      "durationMs": 1.41,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 4 embedded record(s) against 16 source cell(s) and 20 rendered number(s)."
+          "summary": "Checked 4 embedded record(s) against 16 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -411,12 +411,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 5.9,
+      "durationMs": 2.26,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 5 embedded record(s) against 30 source cell(s) and 28 rendered number(s)."
+          "summary": "Checked 5 embedded record(s) against 30 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -452,12 +452,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 4.9,
+      "durationMs": 3.38,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 9 embedded record(s) against 36 source cell(s) and 9 rendered number(s)."
+          "summary": "Checked 9 embedded record(s) against 36 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -493,12 +493,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.54,
+      "durationMs": 1.21,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 4 embedded record(s) against 8 source cell(s) and 4 rendered number(s)."
+          "summary": "Checked 4 embedded record(s) against 8 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -534,12 +534,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.67,
+      "durationMs": 2.41,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 13 rendered number(s)."
+          "summary": "Checked 6 embedded record(s) against 12 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -575,12 +575,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.37,
+      "durationMs": 1.72,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 10 rendered number(s)."
+          "summary": "Checked 6 embedded record(s) against 12 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -616,12 +616,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.59,
+      "durationMs": 2.09,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 5 embedded record(s) against 15 source cell(s) and 12 rendered number(s)."
+          "summary": "Checked 5 embedded record(s) against 15 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -657,12 +657,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.58,
+      "durationMs": 1.82,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 5 embedded record(s) against 15 source cell(s) and 11 rendered number(s)."
+          "summary": "Checked 5 embedded record(s) against 15 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -698,12 +698,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1,
+      "durationMs": 2.33,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 11 rendered number(s)."
+          "summary": "Checked 6 embedded record(s) against 12 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -739,12 +739,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.13,
+      "durationMs": 1.79,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 6 embedded record(s) against 12 source cell(s) and 12 rendered number(s)."
+          "summary": "Checked 6 embedded record(s) against 12 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -780,12 +780,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 2.91,
+      "durationMs": 2.04,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 32 embedded record(s) against 64 source cell(s) and 6 rendered number(s)."
+          "summary": "Checked 32 embedded record(s) against 64 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -821,12 +821,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 4.81,
+      "durationMs": 1.11,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 9 embedded record(s) against 36 source cell(s) and 8 rendered number(s)."
+          "summary": "Checked 9 embedded record(s) against 36 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -862,12 +862,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 1.7,
+      "durationMs": 1.58,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 4 embedded record(s) against 16 source cell(s) and 20 rendered number(s)."
+          "summary": "Checked 4 embedded record(s) against 16 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -903,12 +903,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 6.44,
+      "durationMs": 2.53,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 5 embedded record(s) against 30 source cell(s) and 28 rendered number(s)."
+          "summary": "Checked 5 embedded record(s) against 30 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -944,12 +944,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 3.59,
+      "durationMs": 2.98,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 9 embedded record(s) against 36 source cell(s) and 9 rendered number(s)."
+          "summary": "Checked 9 embedded record(s) against 36 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",
@@ -985,12 +985,12 @@
       "passed": true,
       "passedCount": 4,
       "totalGates": 4,
-      "durationMs": 0.88,
+      "durationMs": 1.11,
       "gates": [
         {
           "gate": "data-fidelity",
           "status": "pass",
-          "summary": "Verified 4 embedded record(s) against 8 source cell(s) and 4 rendered number(s)."
+          "summary": "Checked 4 embedded record(s) against 8 source cell(s) and matched the rebuilt SVG."
         },
         {
           "gate": "color-contrast",

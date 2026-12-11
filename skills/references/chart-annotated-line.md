@@ -40,7 +40,7 @@ const rows = JSON.parse(document.getElementById('chart-data').textContent);
 ## Verify
 
 ```bash
-chartcraft verify out/line.html --source data/series.csv
+chartcraft verify out/adoption.html --source data/agent-adoption.csv
 ```
 
 ## Failure modes

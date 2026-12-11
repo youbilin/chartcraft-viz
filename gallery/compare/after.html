@@ -6,6 +6,7 @@
 <title>Agent-written pull requests more than tripled since 2023</title>
 <meta name="description" content="Share of sampled pull requests drafted with coding agents (%), 2021–2026" />
 <meta name="generator" content="chartcraft-viz" />
+<meta name="chartcraft-spec" content="2" />
 <meta name="color-scheme" content="light" />
 <meta name="chartcraft-slug" content="agent-written-pull-requests-more-than-tripled-since-2023" />
 <style>
@@ -29,6 +30,7 @@
     --cc-display-font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Noto Serif CJK SC", serif;
     --cc-body-font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Noto Serif CJK SC", serif;
     --cc-mono-font: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --cc-chart-width: 860px;
   }
 
   *,
@@ -39,7 +41,7 @@
 
   body {
     margin: 0;
-    padding: 44px 24px 56px;
+    padding: clamp(32px, 6vw, 72px) clamp(20px, 5vw, 52px);
     background: var(--cc-paper);
     color: var(--cc-ink);
     font-family: var(--cc-body-font);
@@ -54,54 +56,76 @@
     margin: 0 auto;
   }
 
-  .chart-kicker {
-    font-family: var(--cc-mono-font);
-    font-size: 10.5px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--cc-accent);
-    margin: 0 0 12px;
+  .cc-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
-  .chart-title,
-  h1.chart-title {
+  .chart-kicker {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--cc-muted);
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chart-kicker::before {
+    content: '';
+    background: var(--cc-accent);
+    width: 1.5rem;
+    height: 2px;
+  }
+
+  .chart-title {
     font-family: var(--cc-display-font);
-    font-size: clamp(1.55rem, 3.1vw, 2.15rem);
-    line-height: 1.16;
+    font-size: clamp(1.875rem, 4.2vw, 3rem);
+    line-height: 1.1;
     font-weight: 600;
     letter-spacing: -0.014em;
     margin: 0 0 10px;
-    max-width: 30ch;
-    text-wrap: balance;
+    max-width: 34ch;
+    overflow-wrap: anywhere;
   }
 
   .chart-subtitle {
     font-size: 0.94rem;
     color: var(--cc-muted);
-    margin: 0 0 26px;
+    margin: 0 0 24px;
     max-width: 62ch;
   }
 
   .cc-stage {
     position: relative;
-    border-top: 2px solid var(--cc-ink);
-    padding-top: 16px;
+    margin: 0;
+    border-block: 1px solid var(--cc-grid);
+    padding-block: 18px;
+  }
+
+  .cc-plot { overflow-x: auto; }
+  .cc-scroll-hint { display: none; }
+
+  :where(button, summary, .cc-plot, .cc-table-scroll):focus-visible {
+    outline: 2px solid var(--cc-ink);
+    outline-offset: 3px;
   }
 
   .cc-chart {
     display: block;
     width: 100%;
     height: auto;
-    overflow: visible;
   }
 
   .cc-chart text {
-    font-family: var(--cc-mono-font);
     font-variant-numeric: tabular-nums;
-  }
-
-  .cc-chart .series-label {
-    font-family: var(--cc-display-font);
   }
 
   .cc-chart [data-tip] {
@@ -128,8 +152,8 @@
     transition: opacity 0.12s ease;
     background: var(--cc-ink);
     color: var(--cc-paper);
-    font-family: var(--cc-mono-font);
-    font-size: 11.5px;
+    font-family: var(--cc-body-font);
+    font-size: 0.8125rem;
     line-height: 1.5;
     padding: 7px 10px;
     border-radius: 3px;
@@ -141,20 +165,18 @@
   .cc-actions {
     display: flex;
     gap: 8px;
-    margin: 4px 0 0;
+    margin: 14px 0 0;
     justify-content: flex-end;
   }
 
   .cc-actions button {
-    font-family: var(--cc-mono-font);
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 600 0.8125rem var(--cc-body-font);
     color: var(--cc-ink);
     background: transparent;
     border: 1px solid var(--cc-grid);
-    border-radius: 2px;
-    padding: 6px 11px;
+    border-radius: 4px;
+    min-height: 44px;
+    padding: 7px 13px;
     cursor: pointer;
     transition: border-color 0.15s ease, background 0.15s ease;
   }
@@ -163,7 +185,6 @@
   .cc-actions button:focus-visible {
     border-color: var(--cc-ink);
     background: var(--cc-surface);
-    outline: none;
   }
 
   .cc-note {
@@ -176,10 +197,8 @@
   .chart-source {
     font-size: 0.76rem;
     color: var(--cc-muted);
-    margin: 22px 0 0;
-    padding-top: 10px;
-    border-top: 1px solid var(--cc-grid);
-    font-family: var(--cc-mono-font);
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .cc-footer {
@@ -187,26 +206,51 @@
     justify-content: space-between;
     gap: 16px;
     align-items: baseline;
+    flex-wrap: wrap;
+    margin-top: 18px;
   }
 
   .cc-verified {
-    font-family: var(--cc-mono-font);
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.75rem;
     color: var(--cc-muted);
-    white-space: nowrap;
   }
 
-  @media (max-width: 640px) {
-    body { padding: 26px 16px 36px; }
-    .chart-title { font-size: 1.34rem; }
-    .cc-verified { display: none; }
+  .cc-verified[data-status="failed"] { color: var(--cc-accent); }
+
+  .cc-data {
+    margin-top: 20px;
+    border-top: 1px solid var(--cc-grid);
+    font-size: 0.875rem;
+  }
+  .cc-data summary { cursor: pointer; padding: 12px 0; width: fit-content; }
+  .cc-table-scroll { overflow-x: auto; }
+  .cc-data table {
+    border-collapse: collapse;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+  }
+  .cc-data caption { padding: 0 0 8px; color: var(--cc-muted); text-align: start; }
+  .cc-data :is(th, td) { padding: 8px 14px; border-bottom: 1px solid var(--cc-grid); }
+  .cc-data th { background: var(--cc-surface); }
+
+  body[data-cc-preview] { padding: 24px clamp(16px, 4vw, 32px); }
+  body[data-cc-preview] .chart-title { font-size: clamp(1.5rem, 4vw, 2.1rem); }
+
+  @media screen and (max-width: 700px) {
+    .cc-chart { min-width: min(var(--cc-chart-width), 760px); }
+    .cc-scroll-hint { display: block; color: var(--cc-muted); font-size: 0.75rem; margin: 0 0 8px; }
+    .cc-footer { gap: 6px 16px; }
+  }
+
+  @media screen and (min-width: 540px) {
+    body[data-cc-preview] .cc-chart { min-width: 0; }
+    body[data-cc-preview] .cc-scroll-hint { display: none; }
   }
 
   @media print {
     body { padding: 0; }
-    .cc-actions { display: none; }
+    .cc-actions, .cc-data { display: none; }
     .cc-stage { break-inside: avoid; }
   }
 
@@ -222,10 +266,14 @@
   <h1 class="chart-title">Agent-written pull requests more than tripled since 2023</h1>
   <p class="chart-subtitle">Share of sampled pull requests drafted with coding agents (%), 2021–2026</p>
 
-  <figure class="cc-stage" style="margin:0">
-    <svg class="cc-chart" viewBox="0 0 860 430" role="img" aria-label="Agent-written pull requests more than tripled since 2023. Share of sampled pull requests drafted with coding agents (%), 2021–2026" xmlns="http://www.w3.org/2000/svg">
-<text x="48" y="379.96" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end" class="tick">0</text><line x1="60" y1="258.67" x2="728" y2="258.67" stroke="var(--cc-grid)" stroke-width="1" class="grid" stroke-linecap="round"/><text x="48" y="262.63" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end" class="tick">20</text><line x1="60" y1="141.33" x2="728" y2="141.33" stroke="var(--cc-grid)" stroke-width="1" class="grid" stroke-linecap="round"/><text x="48" y="145.29" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end" class="tick">40</text><line x1="60" y1="24" x2="728" y2="24" stroke="var(--cc-grid)" stroke-width="1" class="grid" stroke-linecap="round"/><text x="48" y="27.96" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end" class="tick">60</text><line x1="60" y1="376" x2="728" y2="376" stroke="var(--cc-ink)" stroke-width="1" opacity="0.35" class="zero-line" stroke-linecap="round"/><text x="117.51" y="399" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle" class="tick">2021</text><text x="228.11" y="399" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle" class="tick">2022</text><text x="338.7" y="399" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle" class="tick">2023</text><text x="449.3" y="399" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle" class="tick">2024</text><text x="559.89" y="399" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle" class="tick">2025</text><text x="670.49" y="399" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle" class="tick">2026</text><path d="M117.51,351.36 L228.11,336.11 L338.7,303.25 L449.3,265.12 L559.89,217.01 L670.49,144.27" fill="none" stroke="var(--cc-series-1)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="117.51" cy="351.36" r="4.4" fill="var(--cc-paper)" stroke="var(--cc-series-1)" stroke-width="2"/><circle class="hit" cx="117.51" cy="351.36" r="14" fill="transparent" data-tip="2021 · share: 4.2"/><circle cx="228.11" cy="336.11" r="4.4" fill="var(--cc-paper)" stroke="var(--cc-series-1)" stroke-width="2"/><circle class="hit" cx="228.11" cy="336.11" r="14" fill="transparent" data-tip="2022 · share: 6.8"/><circle cx="338.7" cy="303.25" r="4.4" fill="var(--cc-paper)" stroke="var(--cc-series-1)" stroke-width="2"/><circle class="hit" cx="338.70" cy="303.25" r="14" fill="transparent" data-tip="2023 · share: 12.4"/><circle cx="449.3" cy="265.12" r="4.4" fill="var(--cc-paper)" stroke="var(--cc-series-1)" stroke-width="2"/><circle class="hit" cx="449.30" cy="265.12" r="14" fill="transparent" data-tip="2024 · share: 18.9"/><circle cx="559.89" cy="217.01" r="4.4" fill="var(--cc-paper)" stroke="var(--cc-series-1)" stroke-width="2"/><circle class="hit" cx="559.89" cy="217.01" r="14" fill="transparent" data-tip="2025 · share: 27.1"/><circle cx="670.49" cy="144.27" r="4.4" fill="var(--cc-paper)" stroke="var(--cc-series-1)" stroke-width="2"/><circle class="hit" cx="670.49" cy="144.27" r="14" fill="transparent" data-tip="2026 · share: 39.5"/><text x="682.49" y="148.27" font-size="12" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)">39.5</text><line x1="338.7" y1="297.25" x2="318.7" y2="287.25" stroke="var(--cc-ink)" stroke-width="1" stroke-dasharray="2 3" opacity="0.4" stroke-linecap="round"/><rect x="183.47" y="271.05" width="139.23" height="16.2" fill="var(--cc-paper)" rx="2"/><text x="187.47" y="283.29" font-size="12" font-weight="600" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-ink)">First year above 10%</text><line x1="670.49" y1="138.27" x2="650.49" y2="128.27" stroke="var(--cc-ink)" stroke-width="1" stroke-dasharray="2 3" opacity="0.4" stroke-linecap="round"/><rect x="524.25" y="112.07" width="130.24" height="16.2" fill="var(--cc-paper)" rx="2"/><text x="528.25" y="124.31" font-size="12" font-weight="600" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-ink)">39.5% and climbing</text>
-    </svg>
+  <figure class="cc-stage">
+    <p class="cc-scroll-hint" aria-hidden="true">Scroll to see the full chart</p>
+    <div class="cc-plot" role="region" aria-label="Chart plot" tabindex="0">
+      <svg class="cc-chart" viewBox="0 0 860 430" role="img" aria-label="Agent-written pull requests more than tripled since 2023. Share of sampled pull requests drafted with coding agents (%), 2021–2026" aria-describedby="chart-description" xmlns="http://www.w3.org/2000/svg">
+<text x="48" y="379.96" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end" class="tick">0</text><line x1="60" y1="258.67" x2="728" y2="258.67" stroke="var(--cc-grid)" stroke-width="1" class="grid" stroke-linecap="round"/><text x="48" y="262.63" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end" class="tick">20</text><line x1="60" y1="141.33" x2="728" y2="141.33" stroke="var(--cc-grid)" stroke-width="1" class="grid" stroke-linecap="round"/><text x="48" y="145.29" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end" class="tick">40</text><line x1="60" y1="24" x2="728" y2="24" stroke="var(--cc-grid)" stroke-width="1" class="grid" stroke-linecap="round"/><text x="48" y="27.96" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end" class="tick">60</text><line x1="60" y1="376" x2="728" y2="376" stroke="var(--cc-ink)" stroke-width="1" opacity="0.35" class="zero-line" stroke-linecap="round"/><text x="117.51" y="399" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle" class="tick">2021</text><text x="228.11" y="399" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle" class="tick">2022</text><text x="338.7" y="399" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle" class="tick">2023</text><text x="449.3" y="399" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle" class="tick">2024</text><text x="559.89" y="399" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle" class="tick">2025</text><text x="670.49" y="399" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle" class="tick">2026</text><path d="M117.51,351.36 L228.11,336.11 L338.7,303.25 L449.3,265.12 L559.89,217.01 L670.49,144.27" fill="none" stroke="var(--cc-series-1)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="117.51" cy="351.36" r="4.4" fill="var(--cc-paper)" stroke="var(--cc-series-1)" stroke-width="2"/><circle class="hit" cx="117.51" cy="351.36" r="14" fill="transparent" data-tip="2021 · share: 4.2"/><circle cx="228.11" cy="336.11" r="4.4" fill="var(--cc-paper)" stroke="var(--cc-series-1)" stroke-width="2"/><circle class="hit" cx="228.11" cy="336.11" r="14" fill="transparent" data-tip="2022 · share: 6.8"/><circle cx="338.7" cy="303.25" r="4.4" fill="var(--cc-paper)" stroke="var(--cc-series-1)" stroke-width="2"/><circle class="hit" cx="338.70" cy="303.25" r="14" fill="transparent" data-tip="2023 · share: 12.4"/><circle cx="449.3" cy="265.12" r="4.4" fill="var(--cc-paper)" stroke="var(--cc-series-1)" stroke-width="2"/><circle class="hit" cx="449.30" cy="265.12" r="14" fill="transparent" data-tip="2024 · share: 18.9"/><circle cx="559.89" cy="217.01" r="4.4" fill="var(--cc-paper)" stroke="var(--cc-series-1)" stroke-width="2"/><circle class="hit" cx="559.89" cy="217.01" r="14" fill="transparent" data-tip="2025 · share: 27.1"/><circle cx="670.49" cy="144.27" r="4.4" fill="var(--cc-paper)" stroke="var(--cc-series-1)" stroke-width="2"/><circle class="hit" cx="670.49" cy="144.27" r="14" fill="transparent" data-tip="2026 · share: 39.5"/><text x="682.49" y="148.27" font-size="12" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)">39.5</text><line x1="338.7" y1="297.25" x2="318.7" y2="287.25" stroke="var(--cc-ink)" stroke-width="1" stroke-dasharray="2 3" opacity="0.4" stroke-linecap="round"/><rect x="154.6" y="271.05" width="168.1" height="16.2" fill="var(--cc-paper)" rx="2"/><text x="158.6" y="283.29" font-size="12" font-weight="600" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-ink)">First year above 10%</text><line x1="670.49" y1="138.27" x2="650.49" y2="128.27" stroke="var(--cc-ink)" stroke-width="1" stroke-dasharray="2 3" opacity="0.4" stroke-linecap="round"/><rect x="497.36" y="112.07" width="157.13" height="16.2" fill="var(--cc-paper)" rx="2"/><text x="501.36" y="124.31" font-size="12" font-weight="600" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-ink)">39.5% and climbing</text>
+      </svg>
+    </div>
+    <p id="chart-description" class="cc-sr-only">Agent-written pull requests more than tripled since 2023. Share of sampled pull requests drafted with coding agents (%), 2021–2026. This annotated-line chart contains 6 data rows across 2 columns: year, share. Open the View chart data table for the complete values.</p>
     <div class="cc-tooltip" aria-hidden="true"></div>
   </figure>
 
@@ -237,8 +285,25 @@
 
   <div class="cc-footer">
     <p class="chart-source">Source: ChartCraft Sample Benchmark (2026)</p>
-    <span class="cc-verified">chartcraft · 4/4 gates</span>
+    <span class="cc-verified" data-status="passed">4/4 checks · source compared</span>
   </div>
+  <details class="cc-data">
+    <summary>View chart data</summary>
+    <div class="cc-table-scroll" role="region" aria-label="Scrollable data table" tabindex="0">
+      <table>
+        <caption>Agent-written pull requests more than tripled since 2023</caption>
+        <thead><tr><th scope="col">year</th><th scope="col">share</th></tr></thead>
+        <tbody>
+<tr><td>2021</td><td>4.2</td></tr>
+<tr><td>2022</td><td>6.8</td></tr>
+<tr><td>2023</td><td>12.4</td></tr>
+<tr><td>2024</td><td>18.9</td></tr>
+<tr><td>2025</td><td>27.1</td></tr>
+<tr><td>2026</td><td>39.5</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
 </main>
 
 <script type="application/json" id="chart-data">
@@ -269,6 +334,8 @@
   }
 ]
 </script>
+
+
 
 <script type="application/json" id="chart-layout">
 {
@@ -392,7 +459,7 @@
     {
       "role": "annotation",
       "text": "First year above 10%",
-      "x": 187.47,
+      "x": 158.6,
       "y": 271.77,
       "w": 131.23,
       "h": 14.4,
@@ -402,7 +469,7 @@
     {
       "role": "annotation",
       "text": "39.5% and climbing",
-      "x": 528.25,
+      "x": 501.36,
       "y": 112.79,
       "w": 122.24,
       "h": 14.4,
@@ -462,16 +529,16 @@
     },
     {
       "role": "annotation-plate",
-      "x": 183.47,
+      "x": 154.6,
       "y": 271.05,
-      "w": 139.23,
+      "w": 168.1,
       "h": 16.2
     },
     {
       "role": "annotation-plate",
-      "x": 524.25,
+      "x": 497.36,
       "y": 112.07,
-      "w": 130.24,
+      "w": 157.13,
       "h": 16.2
     }
   ],
@@ -486,6 +553,34 @@
   "chartType": "annotated-line",
   "zeroBaseline": true,
   "dualAxis": false
+}
+</script>
+
+<script type="application/json" id="chart-spec">
+{
+  "schema": 2,
+  "chart": "annotated-line",
+  "theme": "economist",
+  "title": "Agent-written pull requests more than tripled since 2023",
+  "subtitle": "Share of sampled pull requests drafted with coding agents (%), 2021–2026",
+  "source": "Source: ChartCraft Sample Benchmark (2026)",
+  "category": "year",
+  "series": [
+    "share"
+  ],
+  "annotations": [
+    {
+      "category": "2023",
+      "text": "First year above 10%"
+    },
+    {
+      "category": "2026",
+      "text": "39.5% and climbing"
+    }
+  ],
+  "width": 860,
+  "height": 430,
+  "transforms": []
 }
 </script>
 
@@ -536,6 +631,7 @@
   /* ---------- tooltip ---------- */
   function initTooltip() {
     var stage = document.querySelector('.cc-stage');
+    var plot = document.querySelector('.cc-plot');
     var tip = document.querySelector('.cc-tooltip');
     if (!stage || !tip) return;
 
@@ -572,6 +668,7 @@
         hideTimer = setTimeout(hide, 40);
       });
       mark.addEventListener('focus', function () { place(mark); });
+      mark.addEventListener('click', function () { place(mark); });
       mark.addEventListener('blur', hide);
       if (!mark.hasAttribute('tabindex')) mark.setAttribute('tabindex', '0');
       if (!mark.hasAttribute('aria-label')) {
@@ -580,6 +677,7 @@
     });
 
     stage.addEventListener('mouseleave', hide);
+    if (plot) plot.addEventListener('scroll', hide, { passive: true });
   }
 
   /* ---------- svg export ---------- */

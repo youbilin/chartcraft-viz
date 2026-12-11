@@ -32,7 +32,7 @@ function render(input: ChartRenderInput): ChartRenderResult {
     leftPad: 66,
     rightPad: 40,
     topPad: 30,
-    bottomPad: 68,
+    bottomPad: 76,
   });
 
   const points = series.points.filter((point) => point.value !== null);
@@ -84,7 +84,7 @@ function render(input: ChartRenderInput): ChartRenderResult {
   const labelFont = Math.max(9, Math.min(theme.typography.axisSize, slot * 0.16));
   const labelMaxWidth = Math.max(58, slot * 0.96);
   const labelLines = steps.map((item) => wrapLabel(item.label, labelMaxWidth, labelFont, 2));
-  const lineHeight = labelFont * 1.22;
+  const lineHeight = labelFont * 1.65;
 
   steps.forEach((item, idx) => {
     const centerX = frame.left + slot * (idx + 0.5);

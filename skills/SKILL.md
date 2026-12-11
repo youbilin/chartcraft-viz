@@ -20,13 +20,19 @@ vision, or deuteranopia.
 5. **Fix only what the gate reported**, re-run until `4/4 editorial checks passed`.
    Never hand-tweak a number to make a gate pass.
 
+For repeatable agent workflows, put the data path, chart options and ordered
+`filter`/`sort`/`aggregate` pipeline in a schema-1 JSON file and run
+`chartcraft render-spec <file.json>`. The generated HTML keeps the transformed
+rows in `#chart-data` and the original rows in `#chart-source-data` so the same
+source can be verified later.
+
 ```bash
-chartcraft render data/series.csv --chart annotated-line --theme economist \
+chartcraft render data/agent-adoption.csv --chart annotated-line --theme economist \
   --title "One sentence stating the finding, not the topic" \
   --subtitle "Metric and unit (%), period" \
   --source "Source: Publisher, dataset name (2026)" \
   --out out/chart.html
-chartcraft verify out/chart.html --source data/series.csv
+chartcraft verify out/chart.html --source data/agent-adoption.csv
 ```
 
 ## Route: relationship → template
@@ -53,7 +59,8 @@ rainbow; **bars must start at zero**, dots and lines must not.
 ## Non-negotiables (the gates enforce these)
 
 - `<script type="application/json" id="chart-data">` holds the source rows
-  **verbatim**. Never round, reorder, or drop a row.
+  **verbatim** for an ordinary render. A transformed render also carries the
+  original rows in `#chart-source-data` and records the pipeline in `#chart-spec`.
 - Every printed number is computed from `#chart-data` at render time.
 - Theme tokens only: `--cc-paper`, `--cc-ink`, `--cc-muted`, `--cc-accent`,
   `--cc-grid`, `--cc-surface`, `--cc-series-1…6`. No literal hex in marks.

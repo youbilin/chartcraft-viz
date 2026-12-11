@@ -2,12 +2,13 @@
  * Public rendering entry point used by the CLI and the test suite.
  */
 
-import { buildDataset, loadDataset, type ChartDataset } from '../core/dataset.ts';
+import { buildDataset, type ChartDataset } from '../core/dataset.ts';
 import { getTheme, type Theme } from '../core/themes.ts';
+import { applyTransforms, type DataTransform } from '../core/transforms.ts';
 import type { Annotation } from './types.ts';
 import { getChart } from './registry.ts';
-import { renderDocument } from './document.ts';
-import type { DataTable } from '../core/data.ts';
+import { renderDocument, type ChartSpec } from './document.ts';
+import { loadTable, type DataTable } from '../core/data.ts';
 
 export interface RenderOptions {
   chart: string;
@@ -23,6 +24,10 @@ export interface RenderOptions {
   note?: string;
   /** Rows to embed in #chart-data; defaults to the source table rows. */
   rows?: Record<string, unknown>[];
+  /** Original rows to embed when a transform pipeline changes chart-data. */
+  sourceRows?: Record<string, unknown>[];
+  /** Declarative data transforms applied before chart inference and rendering. */
+  transforms?: DataTransform[];
 }
 
 export interface RenderResult {
@@ -55,7 +60,7 @@ function defaultSubtitle(dataset: ChartDataset): string {
   return `${unit} · ${dataset.table.rows.length} observation(s)`;
 }
 
-export function renderFromTable(table: DataTable, options: RenderOptions): RenderResult {
+export function renderChartScene(table: DataTable, options: Omit<RenderOptions, 'rows'>) {
   const theme = getTheme(options.theme);
   const dataset = buildDataset(table, { category: options.category, series: options.series });
   const definition = getChart(options.chart);
@@ -75,7 +80,7 @@ export function renderFromTable(table: DataTable, options: RenderOptions): Rende
   const subtitle = options.subtitle?.trim() || defaultSubtitle(dataset);
   const source = options.source?.trim() || `Source: ${dataset.categoryColumn} / ${dataset.seriesColumns.join(', ')} (unspecified)`;
 
-  const rendered = definition.render({
+  const input = {
     dataset,
     theme,
     title,
@@ -88,9 +93,29 @@ export function renderFromTable(table: DataTable, options: RenderOptions): Rende
       first: dataset.categories[0] ?? '',
       last: dataset.categories[dataset.categories.length - 1] ?? '',
     },
-  });
+  };
+  return { rendered: definition.render(input), input, chart: definition.kind };
+}
 
-  const rows = options.rows ?? (dataset.table.rows as unknown as Record<string, unknown>[]);
+export function renderFromTable(table: DataTable, options: RenderOptions): RenderResult {
+  const transformedTable = options.transforms?.length ? applyTransforms(table, options.transforms) : table;
+  const { rendered, input, chart } = renderChartScene(transformedTable, options);
+  const { dataset, theme, title, subtitle, source } = input;
+  const rows = options.rows ?? dataset.table.rows;
+  const spec: ChartSpec = {
+    schema: 2,
+    chart,
+    theme: theme.id,
+    title,
+    subtitle,
+    source,
+    category: dataset.categoryColumn,
+    series: dataset.seriesColumns,
+    annotations: input.annotations,
+    width: input.width,
+    height: input.height,
+    transforms: options.transforms ?? [],
+  };
 
   const html = renderDocument({
     scene: rendered.scene,
@@ -100,13 +125,15 @@ export function renderFromTable(table: DataTable, options: RenderOptions): Rende
     subtitle,
     source,
     rows,
+    sourceRows: options.sourceRows ?? (options.transforms?.length ? table.rows : undefined),
+    columns: [...new Set([dataset.categoryColumn, ...dataset.seriesColumns])],
+    spec,
     note: options.note,
   });
 
-  return { html, chart: definition.kind, theme, dataset, title, subtitle, source };
+  return { html, chart, theme, dataset, title, subtitle, source };
 }
 
 export function renderChart(sourceText: string, sourceName: string, options: RenderOptions): RenderResult {
-  const table = loadDataset(sourceText, sourceName);
-  return renderFromTable(table.table, options);
+  return renderFromTable(loadTable(sourceText, sourceName), options);
 }

@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "chartcraft": "./src/cli.ts"
+    "chartcraft": "./dist/cli.js"
   },
   "keywords": [
     "data-visualization",
@@ -24,9 +24,10 @@
     "node": ">=22.18.0"
   },
   "files": [
-    "src",
+    "dist",
     "skills",
     "docs",
+    "data/agent-adoption.csv",
     "README.md"
   ],
   "scripts": {
@@ -36,8 +37,10 @@
     "test": "node --test tests/*.test.ts",
     "test:watch": "node --test --watch tests/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "site": "node scripts/build-site.ts",
-    "build": "node scripts/build-gallery.ts && node scripts/build-compare.ts && node scripts/build-site.ts",
+    "build:cli": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build:cli",
+    "site": "npm run build:cli && node scripts/build-site.ts",
+    "build": "node scripts/build-gallery.ts && node scripts/build-compare.ts && npm run site",
     "compare": "node scripts/build-compare.ts"
   },
   "devDependencies": {

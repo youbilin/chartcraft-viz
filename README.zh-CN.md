@@ -5,7 +5,7 @@
 一个可被 AI Agent 驱动的出版级图表引擎，外加一套确定性的四道校验门禁 —— 在有图进入周报、论文或融资 BP 之前，先用代码证明它是对的。
 
 ```bash
-chartcraft render data/adoption.csv --chart annotated-line --theme economist \
+chartcraft render data/agent-adoption.csv --chart annotated-line --theme economist \
   --title "Agent 撰写的 PR 三年内增长了两倍多" \
   --subtitle "抽样 PR 中由编码 Agent 起草的比例（%），2021–2026" \
   --source "来源：ChartCraft 样本基准数据集（2026）" \
@@ -14,7 +14,7 @@ chartcraft render data/adoption.csv --chart annotated-line --theme economist \
 
 ```text
 [PASS] data-fidelity 1.4ms
-       Verified 6 embedded record(s) against 12 source cell(s) and 14 rendered number(s).
+       Checked 6 embedded record(s) against 12 source cell(s) and matched the rebuilt SVG.
 [PASS] color-contrast 1.0ms
        WCAG AA contrast passed (ink 15.85:1) and 6 series stay ≥ ΔE 12 under CVD.
 [PASS] layout-overflow 0.5ms
@@ -45,8 +45,13 @@ ChartCraft 的解法不是把 prompt 写得更长，而是 **只输出由数据�
 ```bash
 git clone https://github.com/youbilin/chartcraft-viz
 cd chartcraft-viz
-node src/cli.ts --help          # 需要 Node >= 22.18，无需安装，零运行时依赖
+npm ci
+npm pack
+npm install -g ./chartcraft-viz-0.2.0.tgz
+chartcraft --help
 ```
+
+需要 Node.js 22.18 或更高版本。在仓库内也可以直接运行 `node src/cli.ts --help`。如需网页制图，执行 `npm ci` 与 `npm run build`，通过 HTTP 提供 `gallery/`，然后打开 `studio.html`。
 
 只有在终端导出 PNG 时才需要可选的栅格化引擎：
 
@@ -73,12 +78,15 @@ npm i -D playwright && npx playwright install chromium   # 保真度最好
 版式门禁的文字宽度来自一张**故意偏保守**的字宽表。`--browser-check` 补上真实值：在 Chromium 里渲染文档，用 `getBoundingClientRect()` 逐个测量标签。**实测**重叠时，即使估算通过也会让第三道门禁失败；报告同时给出标定值 `worstWidthRatio`，说明安全边距实际被用掉了多少。它只是精检，绝不是依赖——没有浏览器时照常运行，报告会说明本次用的是哪种模式。
 
 ```bash
-chartcraft verify out/chart.html --source data/adoption.csv --browser-check
+chartcraft verify out/adoption.html --source data/agent-adoption.csv --browser-check
 ```
 
-### 保真门禁如何避免“假阳性自信”
+### 数据保真校验的范围
 
-先把 `#chart-data` 与源文件逐单元格比对，再把每个 `<text>`/`<tspan>` 里的数字字面量，拿到“数据合法能产生的数值集合”里核对：原始值、合计、均值、极值、相邻差、增长率、累计值、行/列计数、以及最大余数法的占比分配。任何落在这个包络之外的数字（包括手打的百分比）都会以 `UNVERIFIED_RENDERED_NUMBER` 打回。
+提供源文件后，ChartCraft 会逐单元格比对内嵌数据，再按保存的图型、字段映射和渲染参数重建 SVG，核对实际标签、几何和悬停数值。没有制图规格的旧版 ChartCraft 图表和第三方图表会沿用启发式数字检查。
+
+未提供源文件时，报告会标记 `sourceComparison: "not-provided"`，并执行结构检查。显式指定但无法读取的源文件会返回退出码 `2`。校验失败的制图产物会保留为带失败标记的草稿。可用 `--browser-check --json` 获取纯 JSON 报告。
+
 
 ## 12 种图型
 
@@ -124,6 +132,7 @@ chartcraft verify out/chart.html --source data/adoption.csv --browser-check
 
 ```bash
 chartcraft render <data.csv|.json> --chart <kind> [--theme nyt] [--out file.html]
+chartcraft render-spec <chartcraft.spec.json> [--out file.html] [--browser-check]
 chartcraft verify <chart.html> [--source data.csv] [--browser-check] [--json]
 chartcraft export <chart.html> [--svg|--png] [--out path] [--scale 2]
 chartcraft onboard <url> [--out brand-theme.json]
@@ -140,10 +149,10 @@ chartcraft types  [--json]
 ## 开发
 
 ```bash
-npm test                        # 53 个测试：门禁、色彩科学、数据、渲染、性能
+npm test                        # 门禁、色彩科学、数据、渲染、性能
 node scripts/build-gallery.ts   # 渲染并校验全部 24 个案例，任一门禁失败即构建失败
 node scripts/build-compare.ts   # 生成 Before/After，并断言一张失败、一张通过
-node scripts/build-site.ts      # 重新生成静态画廊页
+npm run site                    # 构建静态图集和网页制图工具
 npm run build                   # 依次执行上面三步
 npx tsc --noEmit                # 只做类型检查，无构建产物
 ```

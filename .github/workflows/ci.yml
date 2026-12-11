@@ -44,29 +44,34 @@ jobs:
       - name: Unit and acceptance tests
         run: npm test
 
-      - name: Build the gallery and enforce 4/4 gates on all 12 cases
+      - name: Build the gallery and enforce 4/4 gates on all 24 cases
         run: node scripts/build-gallery.ts
 
       - name: Build the before/after comparison and assert it still proves the point
         run: node scripts/build-compare.ts
 
       - name: Build the static site
-        run: node scripts/build-site.ts
+        run: npm run site
 
       - name: Smoke-test the CLI end to end
         shell: bash
         run: |
-          node src/cli.ts --version
-          node src/cli.ts themes
-          node src/cli.ts types
-          node src/cli.ts render data/agent-adoption.csv \
+          smoke_dir="$(mktemp -d)"
+          release="$(npm pack --silent --pack-destination "$smoke_dir")"
+          cd "$smoke_dir"
+          npm install --offline --ignore-scripts --no-audit --no-fund "./$release"
+          sample="node_modules/chartcraft-viz/data/agent-adoption.csv"
+          npm exec --offline -- chartcraft --version
+          npm exec --offline -- chartcraft themes
+          npm exec --offline -- chartcraft types
+          npm exec --offline -- chartcraft render "$sample" \
             --chart annotated-line \
             --title "Agent-written pull requests more than tripled since 2023" \
             --subtitle "Share of sampled pull requests drafted with coding agents (%)" \
             --source "Source: ChartCraft Sample Benchmark (2026)" \
             --out out/smoke.html
-          node src/cli.ts verify out/smoke.html --source data/agent-adoption.csv
-          node src/cli.ts export out/smoke.html --svg
+          npm exec --offline -- chartcraft verify out/smoke.html --source "$sample"
+          npm exec --offline -- chartcraft export out/smoke.html --svg
           test -s out/smoke.svg
           # SVG export must no longer reference theme variables.
           ! grep -q 'var(--cc-' out/smoke.svg
@@ -144,9 +149,8 @@ jobs:
 
       - name: Build gallery artifacts
         run: |
-          node scripts/build-gallery.ts
-          node scripts/build-compare.ts
-          node scripts/build-site.ts
+          npm ci --ignore-scripts
+          npm run build
 
       - name: Assemble the publish directory
         run: |

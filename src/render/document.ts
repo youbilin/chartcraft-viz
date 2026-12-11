@@ -12,7 +12,24 @@ import { renderTokenCss } from '../core/themes.ts';
 import { escapeXml } from '../core/html.ts';
 import { RUNTIME_JS } from './runtime.ts';
 import type { Scene } from './scene.ts';
-import type { LayoutManifest } from '../types.ts';
+import type { LayoutManifest, VerificationReport } from '../types.ts';
+import type { Annotation } from './types.ts';
+import type { DataTransform } from '../core/transforms.ts';
+
+export interface ChartSpec {
+  schema: 1 | 2;
+  chart: string;
+  theme: string;
+  title: string;
+  subtitle: string;
+  source: string;
+  category: string;
+  series: string[];
+  annotations: Annotation[];
+  width: number;
+  height: number;
+  transforms?: DataTransform[];
+}
 
 export interface DocumentInput {
   scene: Scene;
@@ -23,6 +40,10 @@ export interface DocumentInput {
   source: string;
   /** Data rows exactly as provided; serialized verbatim into #chart-data. */
   rows: Record<string, unknown>[];
+  /** Original rows when the chart was rendered from a transformed table. */
+  sourceRows?: Record<string, unknown>[];
+  columns: string[];
+  spec: ChartSpec;
   /** Optional editorial note shown under the chart. */
   note?: string;
   /** Download filename stem; defaults to the slugified title. */
@@ -38,6 +59,17 @@ export function slugify(input: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 64);
   return slug || 'chartcraft-chart';
+}
+
+const VERIFICATION_LABEL = '<span class="cc-verified">Pending verification</span>';
+
+export function stampVerification(html: string, report: VerificationReport): string {
+  if (!report.passed) {
+    return html.replace(VERIFICATION_LABEL, `<span class="cc-verified" data-status="failed">Verification failed (${report.passedCount}/${report.totalGates})</span>`);
+  }
+  const compared = report.sourceComparison === 'matched';
+  const label = compared ? `${report.passedCount}/${report.totalGates} checks · source compared` : 'Source not provided';
+  return html.replace(VERIFICATION_LABEL, `<span class="cc-verified" data-status="${compared ? 'passed' : 'unchecked'}">${label}</span>`);
 }
 
 /** Escape JSON for safe embedding inside <script type="application/json">. */
@@ -59,7 +91,7 @@ const BASE_CSS = `
 
   body {
     margin: 0;
-    padding: 44px 24px 56px;
+    padding: clamp(32px, 6vw, 72px) clamp(20px, 5vw, 52px);
     background: var(--cc-paper);
     color: var(--cc-ink);
     font-family: var(--cc-body-font);
@@ -74,54 +106,76 @@ const BASE_CSS = `
     margin: 0 auto;
   }
 
-  .chart-kicker {
-    font-family: var(--cc-mono-font);
-    font-size: 10.5px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--cc-accent);
-    margin: 0 0 12px;
+  .cc-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
-  .chart-title,
-  h1.chart-title {
+  .chart-kicker {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--cc-muted);
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chart-kicker::before {
+    content: '';
+    background: var(--cc-accent);
+    width: 1.5rem;
+    height: 2px;
+  }
+
+  .chart-title {
     font-family: var(--cc-display-font);
-    font-size: clamp(1.55rem, 3.1vw, 2.15rem);
-    line-height: 1.16;
+    font-size: clamp(1.875rem, 4.2vw, 3rem);
+    line-height: 1.1;
     font-weight: 600;
     letter-spacing: -0.014em;
     margin: 0 0 10px;
-    max-width: 30ch;
-    text-wrap: balance;
+    max-width: 34ch;
+    overflow-wrap: anywhere;
   }
 
   .chart-subtitle {
     font-size: 0.94rem;
     color: var(--cc-muted);
-    margin: 0 0 26px;
+    margin: 0 0 24px;
     max-width: 62ch;
   }
 
   .cc-stage {
     position: relative;
-    border-top: 2px solid var(--cc-ink);
-    padding-top: 16px;
+    margin: 0;
+    border-block: 1px solid var(--cc-grid);
+    padding-block: 18px;
+  }
+
+  .cc-plot { overflow-x: auto; }
+  .cc-scroll-hint { display: none; }
+
+  :where(button, summary, .cc-plot, .cc-table-scroll):focus-visible {
+    outline: 2px solid var(--cc-ink);
+    outline-offset: 3px;
   }
 
   .cc-chart {
     display: block;
     width: 100%;
     height: auto;
-    overflow: visible;
   }
 
   .cc-chart text {
-    font-family: var(--cc-mono-font);
     font-variant-numeric: tabular-nums;
-  }
-
-  .cc-chart .series-label {
-    font-family: var(--cc-display-font);
   }
 
   .cc-chart [data-tip] {
@@ -148,8 +202,8 @@ const BASE_CSS = `
     transition: opacity 0.12s ease;
     background: var(--cc-ink);
     color: var(--cc-paper);
-    font-family: var(--cc-mono-font);
-    font-size: 11.5px;
+    font-family: var(--cc-body-font);
+    font-size: 0.8125rem;
     line-height: 1.5;
     padding: 7px 10px;
     border-radius: 3px;
@@ -161,20 +215,18 @@ const BASE_CSS = `
   .cc-actions {
     display: flex;
     gap: 8px;
-    margin: 4px 0 0;
+    margin: 14px 0 0;
     justify-content: flex-end;
   }
 
   .cc-actions button {
-    font-family: var(--cc-mono-font);
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 600 0.8125rem var(--cc-body-font);
     color: var(--cc-ink);
     background: transparent;
     border: 1px solid var(--cc-grid);
-    border-radius: 2px;
-    padding: 6px 11px;
+    border-radius: 4px;
+    min-height: 44px;
+    padding: 7px 13px;
     cursor: pointer;
     transition: border-color 0.15s ease, background 0.15s ease;
   }
@@ -183,7 +235,6 @@ const BASE_CSS = `
   .cc-actions button:focus-visible {
     border-color: var(--cc-ink);
     background: var(--cc-surface);
-    outline: none;
   }
 
   .cc-note {
@@ -196,10 +247,8 @@ const BASE_CSS = `
   .chart-source {
     font-size: 0.76rem;
     color: var(--cc-muted);
-    margin: 22px 0 0;
-    padding-top: 10px;
-    border-top: 1px solid var(--cc-grid);
-    font-family: var(--cc-mono-font);
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .cc-footer {
@@ -207,26 +256,51 @@ const BASE_CSS = `
     justify-content: space-between;
     gap: 16px;
     align-items: baseline;
+    flex-wrap: wrap;
+    margin-top: 18px;
   }
 
   .cc-verified {
-    font-family: var(--cc-mono-font);
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.75rem;
     color: var(--cc-muted);
-    white-space: nowrap;
   }
 
-  @media (max-width: 640px) {
-    body { padding: 26px 16px 36px; }
-    .chart-title { font-size: 1.34rem; }
-    .cc-verified { display: none; }
+  .cc-verified[data-status="failed"] { color: var(--cc-accent); }
+
+  .cc-data {
+    margin-top: 20px;
+    border-top: 1px solid var(--cc-grid);
+    font-size: 0.875rem;
+  }
+  .cc-data summary { cursor: pointer; padding: 12px 0; width: fit-content; }
+  .cc-table-scroll { overflow-x: auto; }
+  .cc-data table {
+    border-collapse: collapse;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+  }
+  .cc-data caption { padding: 0 0 8px; color: var(--cc-muted); text-align: start; }
+  .cc-data :is(th, td) { padding: 8px 14px; border-bottom: 1px solid var(--cc-grid); }
+  .cc-data th { background: var(--cc-surface); }
+
+  body[data-cc-preview] { padding: 24px clamp(16px, 4vw, 32px); }
+  body[data-cc-preview] .chart-title { font-size: clamp(1.5rem, 4vw, 2.1rem); }
+
+  @media screen and (max-width: 700px) {
+    .cc-chart { min-width: min(var(--cc-chart-width), 760px); }
+    .cc-scroll-hint { display: block; color: var(--cc-muted); font-size: 0.75rem; margin: 0 0 8px; }
+    .cc-footer { gap: 6px 16px; }
+  }
+
+  @media screen and (min-width: 540px) {
+    body[data-cc-preview] .cc-chart { min-width: 0; }
+    body[data-cc-preview] .cc-scroll-hint { display: none; }
   }
 
   @media print {
     body { padding: 0; }
-    .cc-actions { display: none; }
+    .cc-actions, .cc-data { display: none; }
     .cc-stage { break-inside: avoid; }
   }
 
@@ -240,11 +314,17 @@ export function renderDocument(input: DocumentInput): string {
   const [vx, vy, vw, vh] = manifest.viewBox;
   const slug = input.slug ?? slugify(input.title);
   const ariaLabel = [input.title, input.subtitle].filter(Boolean).join('. ');
+  const dataDescription = `${input.title}. ${input.subtitle}. This ${input.spec.chart} chart contains ${input.rows.length} data rows across ${input.columns.length} columns: ${input.columns.join(', ')}. Open the View chart data table for the complete values.`;
+  const tableHeaders = input.columns.map((column) => `<th scope="col">${escapeXml(column)}</th>`).join('');
+  const tableRows = input.rows.map((row) => `<tr>${input.columns.map((column) =>
+    `<td>${row[column] === null || row[column] === undefined ? '—' : escapeXml(String(row[column]))}</td>`,
+  ).join('')}</tr>`).join('\n');
 
   const fontVars = `  :root {
     --cc-display-font: ${theme.typography.display};
     --cc-body-font: ${theme.typography.body};
     --cc-mono-font: ${theme.typography.mono};
+    --cc-chart-width: ${vw}px;
   }`;
 
   return `<!DOCTYPE html>
@@ -255,6 +335,7 @@ export function renderDocument(input: DocumentInput): string {
 <title>${escapeXml(input.title)}</title>
 <meta name="description" content="${escapeXml(input.subtitle || input.title)}" />
 <meta name="generator" content="chartcraft-viz" />
+<meta name="chartcraft-spec" content="${input.spec.schema}" />
 <meta name="color-scheme" content="${theme.mode}" />
 <meta name="chartcraft-slug" content="${escapeXml(slug)}" />
 <style>
@@ -269,10 +350,14 @@ ${BASE_CSS}
   <h1 class="chart-title">${escapeXml(input.title)}</h1>
   <p class="chart-subtitle">${escapeXml(input.subtitle)}</p>
 
-  <figure class="cc-stage" style="margin:0">
-    <svg class="cc-chart" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${escapeXml(ariaLabel)}" xmlns="http://www.w3.org/2000/svg">
+  <figure class="cc-stage">
+    <p class="cc-scroll-hint" aria-hidden="true">Scroll to see the full chart</p>
+    <div class="cc-plot" role="region" aria-label="Chart plot" tabindex="0">
+      <svg class="cc-chart" viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="${escapeXml(ariaLabel)}" aria-describedby="chart-description" xmlns="http://www.w3.org/2000/svg">
 ${scene.toString()}
-    </svg>
+      </svg>
+    </div>
+    <p id="chart-description" class="cc-sr-only">${escapeXml(dataDescription)}</p>
     <div class="cc-tooltip" aria-hidden="true"></div>
   </figure>
 
@@ -284,16 +369,37 @@ ${scene.toString()}
 
 ${input.note ? `  <p class="cc-note">${escapeXml(input.note)}</p>\n` : ''}  <div class="cc-footer">
     <p class="chart-source">${escapeXml(input.source)}</p>
-    <span class="cc-verified">chartcraft · 4/4 gates</span>
+    ${VERIFICATION_LABEL}
   </div>
+  <details class="cc-data">
+    <summary>View chart data</summary>
+    <div class="cc-table-scroll" role="region" aria-label="Scrollable data table" tabindex="0">
+      <table>
+        <caption>${escapeXml(input.title)}</caption>
+        <thead><tr>${tableHeaders}</tr></thead>
+        <tbody>
+${tableRows}
+        </tbody>
+      </table>
+    </div>
+  </details>
 </main>
 
 <script type="application/json" id="chart-data">
 ${safeJson(input.rows)}
 </script>
 
+${input.sourceRows ? `<script type="application/json" id="chart-source-data">
+${safeJson(input.sourceRows)}
+</script>
+` : ''}
+
 <script type="application/json" id="chart-layout">
 ${safeJson(manifest)}
+</script>
+
+<script type="application/json" id="chart-spec">
+${safeJson(input.spec)}
 </script>
 
 <script>

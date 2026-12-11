@@ -23,6 +23,7 @@ export interface GateResult {
 export interface VerificationReport {
   file: string;
   source?: string;
+  sourceComparison: 'matched' | 'not-provided' | 'failed';
   passedCount: number;
   totalGates: number;
   passed: boolean;

@@ -55,6 +55,7 @@ export const RUNTIME_JS = String.raw`
   /* ---------- tooltip ---------- */
   function initTooltip() {
     var stage = document.querySelector('.cc-stage');
+    var plot = document.querySelector('.cc-plot');
     var tip = document.querySelector('.cc-tooltip');
     if (!stage || !tip) return;
 
@@ -91,6 +92,7 @@ export const RUNTIME_JS = String.raw`
         hideTimer = setTimeout(hide, 40);
       });
       mark.addEventListener('focus', function () { place(mark); });
+      mark.addEventListener('click', function () { place(mark); });
       mark.addEventListener('blur', hide);
       if (!mark.hasAttribute('tabindex')) mark.setAttribute('tabindex', '0');
       if (!mark.hasAttribute('aria-label')) {
@@ -99,6 +101,7 @@ export const RUNTIME_JS = String.raw`
     });
 
     stage.addEventListener('mouseleave', hide);
+    if (plot) plot.addEventListener('scroll', hide, { passive: true });
   }
 
   /* ---------- svg export ---------- */

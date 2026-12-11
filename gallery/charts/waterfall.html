@@ -6,6 +6,7 @@
 <title>Net new MRR landed at 7,740 after churn and refunds</title>
 <meta name="description" content="Monthly recurring revenue bridge, Q4 2026 (USD)" />
 <meta name="generator" content="chartcraft-viz" />
+<meta name="chartcraft-spec" content="2" />
 <meta name="color-scheme" content="light" />
 <meta name="chartcraft-slug" content="net-new-mrr-landed-at-7-740-after-churn-and-refunds" />
 <style>
@@ -29,6 +30,7 @@
     --cc-display-font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Noto Serif CJK SC", serif;
     --cc-body-font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Noto Serif CJK SC", serif;
     --cc-mono-font: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --cc-chart-width: 860px;
   }
 
   *,
@@ -39,7 +41,7 @@
 
   body {
     margin: 0;
-    padding: 44px 24px 56px;
+    padding: clamp(32px, 6vw, 72px) clamp(20px, 5vw, 52px);
     background: var(--cc-paper);
     color: var(--cc-ink);
     font-family: var(--cc-body-font);
@@ -54,54 +56,76 @@
     margin: 0 auto;
   }
 
-  .chart-kicker {
-    font-family: var(--cc-mono-font);
-    font-size: 10.5px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--cc-accent);
-    margin: 0 0 12px;
+  .cc-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
-  .chart-title,
-  h1.chart-title {
+  .chart-kicker {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--cc-muted);
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chart-kicker::before {
+    content: '';
+    background: var(--cc-accent);
+    width: 1.5rem;
+    height: 2px;
+  }
+
+  .chart-title {
     font-family: var(--cc-display-font);
-    font-size: clamp(1.55rem, 3.1vw, 2.15rem);
-    line-height: 1.16;
+    font-size: clamp(1.875rem, 4.2vw, 3rem);
+    line-height: 1.1;
     font-weight: 600;
     letter-spacing: -0.014em;
     margin: 0 0 10px;
-    max-width: 30ch;
-    text-wrap: balance;
+    max-width: 34ch;
+    overflow-wrap: anywhere;
   }
 
   .chart-subtitle {
     font-size: 0.94rem;
     color: var(--cc-muted);
-    margin: 0 0 26px;
+    margin: 0 0 24px;
     max-width: 62ch;
   }
 
   .cc-stage {
     position: relative;
-    border-top: 2px solid var(--cc-ink);
-    padding-top: 16px;
+    margin: 0;
+    border-block: 1px solid var(--cc-grid);
+    padding-block: 18px;
+  }
+
+  .cc-plot { overflow-x: auto; }
+  .cc-scroll-hint { display: none; }
+
+  :where(button, summary, .cc-plot, .cc-table-scroll):focus-visible {
+    outline: 2px solid var(--cc-ink);
+    outline-offset: 3px;
   }
 
   .cc-chart {
     display: block;
     width: 100%;
     height: auto;
-    overflow: visible;
   }
 
   .cc-chart text {
-    font-family: var(--cc-mono-font);
     font-variant-numeric: tabular-nums;
-  }
-
-  .cc-chart .series-label {
-    font-family: var(--cc-display-font);
   }
 
   .cc-chart [data-tip] {
@@ -128,8 +152,8 @@
     transition: opacity 0.12s ease;
     background: var(--cc-ink);
     color: var(--cc-paper);
-    font-family: var(--cc-mono-font);
-    font-size: 11.5px;
+    font-family: var(--cc-body-font);
+    font-size: 0.8125rem;
     line-height: 1.5;
     padding: 7px 10px;
     border-radius: 3px;
@@ -141,20 +165,18 @@
   .cc-actions {
     display: flex;
     gap: 8px;
-    margin: 4px 0 0;
+    margin: 14px 0 0;
     justify-content: flex-end;
   }
 
   .cc-actions button {
-    font-family: var(--cc-mono-font);
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 600 0.8125rem var(--cc-body-font);
     color: var(--cc-ink);
     background: transparent;
     border: 1px solid var(--cc-grid);
-    border-radius: 2px;
-    padding: 6px 11px;
+    border-radius: 4px;
+    min-height: 44px;
+    padding: 7px 13px;
     cursor: pointer;
     transition: border-color 0.15s ease, background 0.15s ease;
   }
@@ -163,7 +185,6 @@
   .cc-actions button:focus-visible {
     border-color: var(--cc-ink);
     background: var(--cc-surface);
-    outline: none;
   }
 
   .cc-note {
@@ -176,10 +197,8 @@
   .chart-source {
     font-size: 0.76rem;
     color: var(--cc-muted);
-    margin: 22px 0 0;
-    padding-top: 10px;
-    border-top: 1px solid var(--cc-grid);
-    font-family: var(--cc-mono-font);
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .cc-footer {
@@ -187,26 +206,51 @@
     justify-content: space-between;
     gap: 16px;
     align-items: baseline;
+    flex-wrap: wrap;
+    margin-top: 18px;
   }
 
   .cc-verified {
-    font-family: var(--cc-mono-font);
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.75rem;
     color: var(--cc-muted);
-    white-space: nowrap;
   }
 
-  @media (max-width: 640px) {
-    body { padding: 26px 16px 36px; }
-    .chart-title { font-size: 1.34rem; }
-    .cc-verified { display: none; }
+  .cc-verified[data-status="failed"] { color: var(--cc-accent); }
+
+  .cc-data {
+    margin-top: 20px;
+    border-top: 1px solid var(--cc-grid);
+    font-size: 0.875rem;
+  }
+  .cc-data summary { cursor: pointer; padding: 12px 0; width: fit-content; }
+  .cc-table-scroll { overflow-x: auto; }
+  .cc-data table {
+    border-collapse: collapse;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+  }
+  .cc-data caption { padding: 0 0 8px; color: var(--cc-muted); text-align: start; }
+  .cc-data :is(th, td) { padding: 8px 14px; border-bottom: 1px solid var(--cc-grid); }
+  .cc-data th { background: var(--cc-surface); }
+
+  body[data-cc-preview] { padding: 24px clamp(16px, 4vw, 32px); }
+  body[data-cc-preview] .chart-title { font-size: clamp(1.5rem, 4vw, 2.1rem); }
+
+  @media screen and (max-width: 700px) {
+    .cc-chart { min-width: min(var(--cc-chart-width), 760px); }
+    .cc-scroll-hint { display: block; color: var(--cc-muted); font-size: 0.75rem; margin: 0 0 8px; }
+    .cc-footer { gap: 6px 16px; }
+  }
+
+  @media screen and (min-width: 540px) {
+    body[data-cc-preview] .cc-chart { min-width: 0; }
+    body[data-cc-preview] .cc-scroll-hint { display: none; }
   }
 
   @media print {
     body { padding: 0; }
-    .cc-actions { display: none; }
+    .cc-actions, .cc-data { display: none; }
     .cc-stage { break-inside: avoid; }
   }
 
@@ -222,23 +266,27 @@
   <h1 class="chart-title">Net new MRR landed at 7,740 after churn and refunds</h1>
   <p class="chart-subtitle">Monthly recurring revenue bridge, Q4 2026 (USD)</p>
 
-  <figure class="cc-stage" style="margin:0">
-    <svg class="cc-chart" viewBox="0 0 860 450" role="img" aria-label="Net new MRR landed at 7,740 after churn and refunds. Monthly recurring revenue bridge, Q4 2026 (USD)" xmlns="http://www.w3.org/2000/svg">
-<text x="54" y="385.96" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end" class="tick">0</text><line x1="66" y1="264.67" x2="820" y2="264.67" stroke="var(--cc-grid)" stroke-width="1" class="grid" stroke-linecap="round"/><text x="54" y="268.63" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end" class="tick">5k</text><line x1="66" y1="147.33" x2="820" y2="147.33" stroke="var(--cc-grid)" stroke-width="1" class="grid" stroke-linecap="round"/><text x="54" y="151.29" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end" class="tick">10k</text><line x1="66" y1="30" x2="820" y2="30" stroke="var(--cc-grid)" stroke-width="1" class="grid" stroke-linecap="round"/><text x="54" y="33.96" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end" class="tick">15k</text><line x1="66" y1="382" x2="820" y2="382" stroke="var(--cc-ink)" stroke-width="1" opacity="0.35" class="zero-line" stroke-linecap="round"/><text x="119.86" y="403" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Existing paid</text><text x="119.86" y="416.42" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">plans</text><text x="227.57" y="403" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">New self-serve</text><text x="227.57" y="416.42" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">signups</text><text x="335.29" y="403" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Enterprise</text><text x="335.29" y="416.42" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">expansion</text><text x="443" y="403" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Churn</text><text x="550.71" y="403" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Downgrades</text><text x="658.43" y="403" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Refund</text><text x="658.43" y="416.42" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">adjustments</text><text x="766.14" y="403" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Total</text><rect x="88.62" y="268.89" width="62.47" height="113.11" fill="var(--cc-positive)" rx="1" class="bar"/><rect class="hit" x="88.62" y="268.89" width="62.47" height="113.11" fill="transparent" data-tip="Existing paid plans
+  <figure class="cc-stage">
+    <p class="cc-scroll-hint" aria-hidden="true">Scroll to see the full chart</p>
+    <div class="cc-plot" role="region" aria-label="Chart plot" tabindex="0">
+      <svg class="cc-chart" viewBox="0 0 860 450" role="img" aria-label="Net new MRR landed at 7,740 after churn and refunds. Monthly recurring revenue bridge, Q4 2026 (USD)" aria-describedby="chart-description" xmlns="http://www.w3.org/2000/svg">
+<text x="54" y="377.96" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end" class="tick">0</text><line x1="66" y1="259.33" x2="820" y2="259.33" stroke="var(--cc-grid)" stroke-width="1" class="grid" stroke-linecap="round"/><text x="54" y="263.29" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end" class="tick">5k</text><line x1="66" y1="144.67" x2="820" y2="144.67" stroke="var(--cc-grid)" stroke-width="1" class="grid" stroke-linecap="round"/><text x="54" y="148.63" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end" class="tick">10k</text><line x1="66" y1="30" x2="820" y2="30" stroke="var(--cc-grid)" stroke-width="1" class="grid" stroke-linecap="round"/><text x="54" y="33.96" font-size="11" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-muted)" text-anchor="end" class="tick">15k</text><line x1="66" y1="374" x2="820" y2="374" stroke="var(--cc-ink)" stroke-width="1" opacity="0.35" class="zero-line" stroke-linecap="round"/><text x="119.86" y="395" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Existing paid</text><text x="119.86" y="413.15" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">plans</text><text x="227.57" y="395" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">New self-serve</text><text x="227.57" y="413.15" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">signups</text><text x="335.29" y="395" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Enterprise</text><text x="335.29" y="413.15" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">expansion</text><text x="443" y="395" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Churn</text><text x="550.71" y="395" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Downgrades</text><text x="658.43" y="395" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Refund</text><text x="658.43" y="413.15" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">adjustments</text><text x="766.14" y="395" font-size="11" font-family="&quot;Iowan Old Style&quot;, &quot;Palatino Linotype&quot;, Palatino, Georgia, &quot;Songti SC&quot;, &quot;Noto Serif CJK SC&quot;, serif" fill="var(--cc-muted)" text-anchor="middle">Total</text><rect x="88.62" y="263.46" width="62.47" height="110.54" fill="var(--cc-positive)" rx="1" class="bar"/><rect class="hit" x="88.62" y="263.46" width="62.47" height="110.54" fill="transparent" data-tip="Existing paid plans
 Change: +4,820
-Running total: 4,820"/><text x="119.86" y="262.89" font-size="11" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)" text-anchor="middle" class="value-label">+4,820</text><line x1="151.09" y1="268.89" x2="196.33" y2="268.89" stroke="var(--cc-grid)" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/><rect x="196.33" y="177.02" width="62.47" height="91.87" fill="var(--cc-positive)" rx="1" class="bar"/><rect class="hit" x="196.33" y="177.02" width="62.47" height="91.87" fill="transparent" data-tip="New self-serve signups
+Running total: 4,820"/><text x="119.86" y="257.46" font-size="11" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)" text-anchor="middle" class="value-label">+4,820</text><line x1="151.09" y1="263.46" x2="196.33" y2="263.46" stroke="var(--cc-grid)" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/><rect x="196.33" y="173.68" width="62.47" height="89.78" fill="var(--cc-positive)" rx="1" class="bar"/><rect class="hit" x="196.33" y="173.68" width="62.47" height="89.78" fill="transparent" data-tip="New self-serve signups
 Change: +3,915
-Running total: 8,735"/><text x="227.57" y="171.02" font-size="11" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)" text-anchor="middle" class="value-label">+3,915</text><line x1="258.81" y1="177.02" x2="304.05" y2="177.02" stroke="var(--cc-grid)" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/><rect x="304.05" y="126.8" width="62.47" height="50.22" fill="var(--cc-positive)" rx="1" class="bar"/><rect class="hit" x="304.05" y="126.80" width="62.47" height="50.22" fill="transparent" data-tip="Enterprise expansion
+Running total: 8,735"/><text x="227.57" y="167.68" font-size="11" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)" text-anchor="middle" class="value-label">+3,915</text><line x1="258.81" y1="173.68" x2="304.05" y2="173.68" stroke="var(--cc-grid)" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/><rect x="304.05" y="124.6" width="62.47" height="49.08" fill="var(--cc-positive)" rx="1" class="bar"/><rect class="hit" x="304.05" y="124.60" width="62.47" height="49.08" fill="transparent" data-tip="Enterprise expansion
 Change: +2,140
-Running total: 10,875"/><text x="335.29" y="120.8" font-size="11" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)" text-anchor="middle" class="value-label">+2,140</text><line x1="366.52" y1="126.8" x2="411.76" y2="126.8" stroke="var(--cc-grid)" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/><rect x="411.76" y="126.8" width="62.47" height="44" fill="var(--cc-negative)" rx="1" class="bar"/><rect class="hit" x="411.76" y="126.80" width="62.47" height="44.00" fill="transparent" data-tip="Churn
+Running total: 10,875"/><text x="335.29" y="118.6" font-size="11" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)" text-anchor="middle" class="value-label">+2,140</text><line x1="366.52" y1="124.6" x2="411.76" y2="124.6" stroke="var(--cc-grid)" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/><rect x="411.76" y="124.6" width="62.47" height="43" fill="var(--cc-negative)" rx="1" class="bar"/><rect class="hit" x="411.76" y="124.60" width="62.47" height="43.00" fill="transparent" data-tip="Churn
 Change: -1,875
-Running total: 9,000"/><text x="443" y="185.8" font-size="11" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)" text-anchor="middle" class="value-label">-1,875</text><line x1="474.24" y1="170.8" x2="519.48" y2="170.8" stroke="var(--cc-grid)" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/><rect x="519.48" y="170.8" width="62.47" height="22.06" fill="var(--cc-negative)" rx="1" class="bar"/><rect class="hit" x="519.48" y="170.80" width="62.47" height="22.06" fill="transparent" data-tip="Downgrades
+Running total: 9,000"/><text x="443" y="182.6" font-size="11" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)" text-anchor="middle" class="value-label">-1,875</text><line x1="474.24" y1="167.6" x2="519.48" y2="167.6" stroke="var(--cc-grid)" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/><rect x="519.48" y="167.6" width="62.47" height="21.56" fill="var(--cc-negative)" rx="1" class="bar"/><rect class="hit" x="519.48" y="167.60" width="62.47" height="21.56" fill="transparent" data-tip="Downgrades
 Change: -940
-Running total: 8,060"/><text x="550.71" y="207.86" font-size="11" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)" text-anchor="middle" class="value-label">-940</text><line x1="581.95" y1="192.86" x2="627.19" y2="192.86" stroke="var(--cc-grid)" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/><rect x="627.19" y="192.86" width="62.47" height="7.51" fill="var(--cc-negative)" rx="1" class="bar"/><rect class="hit" x="627.19" y="192.86" width="62.47" height="7.51" fill="transparent" data-tip="Refund adjustments
+Running total: 8,060"/><text x="550.71" y="204.16" font-size="11" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)" text-anchor="middle" class="value-label">-940</text><line x1="581.95" y1="189.16" x2="627.19" y2="189.16" stroke="var(--cc-grid)" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/><rect x="627.19" y="189.16" width="62.47" height="7.34" fill="var(--cc-negative)" rx="1" class="bar"/><rect class="hit" x="627.19" y="189.16" width="62.47" height="7.34" fill="transparent" data-tip="Refund adjustments
 Change: -320
-Running total: 7,740"/><text x="658.43" y="215.37" font-size="11" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)" text-anchor="middle" class="value-label">-320</text><line x1="689.67" y1="200.37" x2="734.91" y2="200.37" stroke="var(--cc-grid)" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/><rect x="734.91" y="200.37" width="62.47" height="181.63" fill="var(--cc-ink)" rx="1" class="bar"/><rect class="hit" x="734.91" y="200.37" width="62.47" height="181.63" fill="transparent" data-tip="Total
-Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)" text-anchor="middle" class="value-label">7,740</text>
-    </svg>
+Running total: 7,740"/><text x="658.43" y="211.5" font-size="11" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)" text-anchor="middle" class="value-label">-320</text><line x1="689.67" y1="196.5" x2="734.91" y2="196.5" stroke="var(--cc-grid)" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/><rect x="734.91" y="196.5" width="62.47" height="177.5" fill="var(--cc-ink)" rx="1" class="bar"/><rect class="hit" x="734.91" y="196.50" width="62.47" height="177.50" fill="transparent" data-tip="Total
+Total: 7,740"/><text x="766.14" y="190.5" font-size="11" font-weight="600" font-family="&quot;SF Mono&quot;, &quot;JetBrains Mono&quot;, Menlo, Consolas, monospace" fill="var(--cc-ink)" text-anchor="middle" class="value-label">7,740</text>
+      </svg>
+    </div>
+    <p id="chart-description" class="cc-sr-only">Net new MRR landed at 7,740 after churn and refunds. Monthly recurring revenue bridge, Q4 2026 (USD). This waterfall chart contains 6 data rows across 2 columns: stage, change. Open the View chart data table for the complete values.</p>
     <div class="cc-tooltip" aria-hidden="true"></div>
   </figure>
 
@@ -250,8 +298,25 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
 
   <div class="cc-footer">
     <p class="chart-source">Source: ChartCraft Sample Benchmark (2026)</p>
-    <span class="cc-verified">chartcraft · 4/4 gates</span>
+    <span class="cc-verified" data-status="passed">4/4 checks · source compared</span>
   </div>
+  <details class="cc-data">
+    <summary>View chart data</summary>
+    <div class="cc-table-scroll" role="region" aria-label="Scrollable data table" tabindex="0">
+      <table>
+        <caption>Net new MRR landed at 7,740 after churn and refunds</caption>
+        <thead><tr><th scope="col">stage</th><th scope="col">change</th></tr></thead>
+        <tbody>
+<tr><td>Existing paid plans</td><td>4820</td></tr>
+<tr><td>New self-serve signups</td><td>3915</td></tr>
+<tr><td>Enterprise expansion</td><td>2140</td></tr>
+<tr><td>Churn</td><td>-1875</td></tr>
+<tr><td>Downgrades</td><td>-940</td></tr>
+<tr><td>Refund adjustments</td><td>-320</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
 </main>
 
 <script type="application/json" id="chart-data">
@@ -283,6 +348,8 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
 ]
 </script>
 
+
+
 <script type="application/json" id="chart-layout">
 {
   "viewBox": [
@@ -296,7 +363,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "y-tick",
       "text": "0",
       "x": 46.85,
-      "y": 375.4,
+      "y": 367.4,
       "w": 7.15,
       "h": 13.2,
       "fontSize": 11,
@@ -306,7 +373,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "y-tick",
       "text": "5k",
       "x": 41.31,
-      "y": 258.07,
+      "y": 252.73,
       "w": 12.69,
       "h": 13.2,
       "fontSize": 11,
@@ -316,7 +383,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "y-tick",
       "text": "10k",
       "x": 34.16,
-      "y": 140.73,
+      "y": 138.07,
       "w": 19.84,
       "h": 13.2,
       "fontSize": 11,
@@ -336,7 +403,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "x-category",
       "text": "Existing paid",
       "x": 83.88,
-      "y": 392.44,
+      "y": 384.44,
       "w": 71.95,
       "h": 13.2,
       "fontSize": 11,
@@ -346,7 +413,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "x-category",
       "text": "plans",
       "x": 105.44,
-      "y": 405.86,
+      "y": 402.59,
       "w": 28.83,
       "h": 13.2,
       "fontSize": 11,
@@ -356,7 +423,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "x-category",
       "text": "New self-serve",
       "x": 185.56,
-      "y": 392.44,
+      "y": 384.44,
       "w": 84.02,
       "h": 13.2,
       "fontSize": 11,
@@ -366,7 +433,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "x-category",
       "text": "signups",
       "x": 207.12,
-      "y": 405.86,
+      "y": 402.59,
       "w": 40.9,
       "h": 13.2,
       "fontSize": 11,
@@ -376,7 +443,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "x-category",
       "text": "Enterprise",
       "x": 305.22,
-      "y": 392.44,
+      "y": 384.44,
       "w": 60.12,
       "h": 13.2,
       "fontSize": 11,
@@ -386,7 +453,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "x-category",
       "text": "expansion",
       "x": 308.3,
-      "y": 405.86,
+      "y": 402.59,
       "w": 53.96,
       "h": 13.2,
       "fontSize": 11,
@@ -396,7 +463,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "x-category",
       "text": "Churn",
       "x": 427.66,
-      "y": 392.44,
+      "y": 384.44,
       "w": 30.68,
       "h": 13.2,
       "fontSize": 11,
@@ -406,7 +473,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "x-category",
       "text": "Downgrades",
       "x": 516.28,
-      "y": 392.44,
+      "y": 384.44,
       "w": 68.87,
       "h": 13.2,
       "fontSize": 11,
@@ -416,7 +483,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "x-category",
       "text": "Refund",
       "x": 639.83,
-      "y": 392.44,
+      "y": 384.44,
       "w": 37.21,
       "h": 13.2,
       "fontSize": 11,
@@ -426,7 +493,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "x-category",
       "text": "adjustments",
       "x": 623.93,
-      "y": 405.86,
+      "y": 402.59,
       "w": 68.99,
       "h": 13.2,
       "fontSize": 11,
@@ -436,7 +503,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "x-category",
       "text": "Total",
       "x": 752.22,
-      "y": 392.44,
+      "y": 384.44,
       "w": 27.84,
       "h": 13.2,
       "fontSize": 11,
@@ -446,7 +513,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "value-label",
       "text": "+4,820",
       "x": 99.55,
-      "y": 252.33,
+      "y": 246.9,
       "w": 40.61,
       "h": 13.2,
       "fontSize": 11,
@@ -456,7 +523,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "value-label",
       "text": "+3,915",
       "x": 207.27,
-      "y": 160.46,
+      "y": 157.12,
       "w": 40.61,
       "h": 13.2,
       "fontSize": 11,
@@ -466,7 +533,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "value-label",
       "text": "+2,140",
       "x": 314.98,
-      "y": 110.24,
+      "y": 108.04,
       "w": 40.61,
       "h": 13.2,
       "fontSize": 11,
@@ -476,7 +543,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "value-label",
       "text": "-1,875",
       "x": 424.09,
-      "y": 175.24,
+      "y": 172.04,
       "w": 37.82,
       "h": 13.2,
       "fontSize": 11,
@@ -486,7 +553,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "value-label",
       "text": "-940",
       "x": 537.39,
-      "y": 197.3,
+      "y": 193.6,
       "w": 26.65,
       "h": 13.2,
       "fontSize": 11,
@@ -496,7 +563,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "value-label",
       "text": "-320",
       "x": 645.1,
-      "y": 204.81,
+      "y": 200.94,
       "w": 26.65,
       "h": 13.2,
       "fontSize": 11,
@@ -506,7 +573,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
       "role": "value-label",
       "text": "7,740",
       "x": 749.52,
-      "y": 183.81,
+      "y": 179.94,
       "w": 33.25,
       "h": 13.2,
       "fontSize": 11,
@@ -517,58 +584,58 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
     {
       "role": "waterfall-bar gain",
       "x": 88.62,
-      "y": 268.89,
+      "y": 263.46,
       "w": 62.47,
-      "h": 113.11,
-      "baseline": 382
+      "h": 110.54,
+      "baseline": 374
     },
     {
       "role": "waterfall-bar gain",
       "x": 196.33,
-      "y": 177.02,
+      "y": 173.68,
       "w": 62.47,
-      "h": 91.87,
-      "baseline": 382
+      "h": 89.78,
+      "baseline": 374
     },
     {
       "role": "waterfall-bar gain",
       "x": 304.05,
-      "y": 126.8,
+      "y": 124.6,
       "w": 62.47,
-      "h": 50.22,
-      "baseline": 382
+      "h": 49.08,
+      "baseline": 374
     },
     {
       "role": "waterfall-bar loss",
       "x": 411.76,
-      "y": 126.8,
+      "y": 124.6,
       "w": 62.47,
-      "h": 44,
-      "baseline": 382
+      "h": 43,
+      "baseline": 374
     },
     {
       "role": "waterfall-bar loss",
       "x": 519.48,
-      "y": 170.8,
+      "y": 167.6,
       "w": 62.47,
-      "h": 22.06,
-      "baseline": 382
+      "h": 21.56,
+      "baseline": 374
     },
     {
       "role": "waterfall-bar loss",
       "x": 627.19,
-      "y": 192.86,
+      "y": 189.16,
       "w": 62.47,
-      "h": 7.51,
-      "baseline": 382
+      "h": 7.34,
+      "baseline": 374
     },
     {
       "role": "waterfall-bar total",
       "x": 734.91,
-      "y": 200.37,
+      "y": 196.5,
       "w": 62.47,
-      "h": 181.63,
-      "baseline": 382
+      "h": 177.5,
+      "baseline": 374
     }
   ],
   "valueTicks": [
@@ -582,6 +649,25 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
   "chartType": "waterfall",
   "zeroBaseline": true,
   "dualAxis": false
+}
+</script>
+
+<script type="application/json" id="chart-spec">
+{
+  "schema": 2,
+  "chart": "waterfall",
+  "theme": "economist",
+  "title": "Net new MRR landed at 7,740 after churn and refunds",
+  "subtitle": "Monthly recurring revenue bridge, Q4 2026 (USD)",
+  "source": "Source: ChartCraft Sample Benchmark (2026)",
+  "category": "stage",
+  "series": [
+    "change"
+  ],
+  "annotations": [],
+  "width": 860,
+  "height": 450,
+  "transforms": []
 }
 </script>
 
@@ -632,6 +718,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
   /* ---------- tooltip ---------- */
   function initTooltip() {
     var stage = document.querySelector('.cc-stage');
+    var plot = document.querySelector('.cc-plot');
     var tip = document.querySelector('.cc-tooltip');
     if (!stage || !tip) return;
 
@@ -668,6 +755,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
         hideTimer = setTimeout(hide, 40);
       });
       mark.addEventListener('focus', function () { place(mark); });
+      mark.addEventListener('click', function () { place(mark); });
       mark.addEventListener('blur', hide);
       if (!mark.hasAttribute('tabindex')) mark.setAttribute('tabindex', '0');
       if (!mark.hasAttribute('aria-label')) {
@@ -676,6 +764,7 @@ Total: 7,740"/><text x="766.14" y="194.37" font-size="11" font-weight="600" font
     });
 
     stage.addEventListener('mouseleave', hide);
+    if (plot) plot.addEventListener('scroll', hide, { passive: true });
   }
 
   /* ---------- svg export ---------- */
