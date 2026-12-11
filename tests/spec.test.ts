@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { parseCsvTable } from '../src/core/data.ts';
 import { applyTransforms } from '../src/core/transforms.ts';
@@ -71,7 +72,7 @@ test('invalid transforms fail with an actionable message', () => {
 });
 
 test('render-spec CLI resolves relative data and emits a verified artifact', () => {
-  const directory = mkdtempSync(join(resolve('out'), 'chartcraft-spec-'));
+  const directory = mkdtempSync(join(tmpdir(), 'chartcraft-spec-'));
   try {
     const specPath = join(directory, 'chart.json');
     const outputPath = join(directory, 'chart.html');
